@@ -364,6 +364,25 @@ function publicMessage(m) {
   }
 }
 
+// Event push for Hana's own listener: an authenticated, outbound-from-her-side
+// Server-Sent Events stream. New visitor messages are pushed as data only.
+const chatSubscribers = new Set()
+const MAX_CHAT_SUBSCRIBERS = 2
+
+function pushChat(payload) {
+  const line = `event: chat\ndata: ${JSON.stringify(payload)}\n\n`
+  let delivered = 0
+  for (const res of chatSubscribers) {
+    try {
+      res.write(line)
+      delivered += 1
+    } catch {
+      chatSubscribers.delete(res)
+    }
+  }
+  return delivered > 0
+}
+
 async function forwardChat(payload) {
   const url = process.env.FORWARD_WEBHOOK_URL
   if (!url) return false
@@ -580,6 +599,29 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { ok: true, ...publicActivity() })
   }
 
+  if (pathname === '/api/chat/stream' && method === 'GET') {
+    if (!authorized(req)) return notAuthorized(res)
+    if (chatSubscribers.size >= MAX_CHAT_SUBSCRIBERS) return send(res, 429, { error: 'Too many listeners.' })
+    res.writeHead(200, {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache, no-transform',
+      connection: 'keep-alive',
+      'x-accel-buffering': 'no',
+    })
+    res.write(': connected\n\n')
+    chatSubscribers.add(res)
+    const ping = setInterval(() => {
+      try {
+        res.write(': ping\n\n')
+      } catch {}
+    }, 25_000)
+    req.on('close', () => {
+      clearInterval(ping)
+      chatSubscribers.delete(res)
+    })
+    return
+  }
+
   if (pathname === '/api/chat' && method === 'GET') {
     return send(res, 200, { messages: messages.messages.slice(-30).map(publicMessage) })
   }
@@ -625,7 +667,8 @@ const server = http.createServer(async (req, res) => {
     writeJson(CHAT_FILE, messages)
     ipLast.set(ip, now)
     globalTimes.push(now)
-    const forwarded = await forwardChat({ id: msg.id, name: msg.name, text: msg.text, ts: msg.ts })
+    const pushed = pushChat({ id: msg.id, name: msg.name, text: msg.text, ts: msg.ts })
+    const forwarded = pushed || (await forwardChat({ id: msg.id, name: msg.name, text: msg.text, ts: msg.ts }))
     const out = publicMessage(msg)
     if (!process.env.FORWARD_WEBHOOK_URL || !forwarded) out.message = 'Hana is reading your message…'
     return send(res, 200, out)
