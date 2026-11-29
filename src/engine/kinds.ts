@@ -33,6 +33,7 @@ import {
   type Vec,
 } from './press.ts'
 import { boxAt, shadowAt, shadowBox, twinkle } from './world.ts'
+import { HOUSTON_TZ } from './sky.ts'
 import type { At, Color, Face, Item, Kind, Kinds, Placer, ShapeFields, ThingCtx } from '../types.ts'
 
 // Named colours, each a riso mix [ink, tone, ink2, tone2]. The bot picks names, never inks.
@@ -532,23 +533,38 @@ function plant(H: Hand, R: Rng, c: ThingCtx, s: ShapeFields) {
       L(P, rd(PR, 0.85, 1.15))
     }
   if (style === 'cactus') {
-    L(loop([[x - 6 * k, y], [x - 6 * k, y - 34 * k], [x, y - 40 * k], [x + 6 * k, y - 34 * k], [x + 6 * k, y]], 2), 1)
-    L(
-      loop(
-        [
-          [x + 5 * k, y - 16 * k],
-          [x + 14 * k, y - 18 * k],
-          [x + 14 * k, y - 28 * k],
-          [x + 10 * k, y - 30 * k],
-          [x + 10 * k, y - 21 * k],
-          [x + 5 * k, y - 20 * k],
-        ],
-        2,
-      ),
-      1,
-    )
-    for (let n = -1; n <= 1; n++) H.line(R, [[x + n * 3 * k, y - 2], [x + n * 3 * k, y - 36 * k]], 'blue', 0.6, { tone: 0.5, amp: 0.1 })
-  }
+      L(loop([[x - 6 * k, y], [x - 6 * k, y - 34 * k], [x, y - 40 * k], [x + 6 * k, y - 34 * k], [x + 6 * k, y]], 2), 1)
+      L(
+        loop(
+          [
+            [x + 5 * k, y - 16 * k],
+            [x + 14 * k, y - 18 * k],
+            [x + 14 * k, y - 28 * k],
+            [x + 10 * k, y - 30 * k],
+            [x + 10 * k, y - 21 * k],
+            [x + 5 * k, y - 20 * k],
+          ],
+          2,
+        ),
+        1,
+      )
+      for (let n = -1; n <= 1; n++) H.line(R, [[x + n * 3 * k, y - 2], [x + n * 3 * k, y - 36 * k]], 'blue', 0.6, { tone: 0.5, amp: 0.1 })
+
+      // Tiny flower at the crown, blooms 10 AM - 6 PM Houston time
+      const now = new Date()
+      const houstonHour = Number(
+        new Intl.DateTimeFormat('en-US', { timeZone: HOUSTON_TZ, hour: 'numeric', hourCycle: 'h23' }).format(now)
+      )
+      if (houstonHour >= 10 && houstonHour < 18) {
+        const fx = x
+        const fy = y - 42 * k
+        const fc = c.col('pink')
+        const F = starPts(fx, fy, 3 * k, 1.5 * k, 5, 0)
+        H.fill(F, fc[0], fc[1])
+        H.outline(R, F, 'blue', 0.5, { tone: 0.8, amp: 0 })
+        H.dot(fx, fy, 0.8 * k, 'coral', 1, { knock: true })
+      }
+    }
   if (style === 'trailing')
     for (let n = 0; n < 7; n++) {
       const sd = n % 2 ? 1 : -1
