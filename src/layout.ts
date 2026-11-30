@@ -228,10 +228,12 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
       on('crt-pc', { i: 0.72, j: 0.08, z: 0.86, face: 'ne' }),
       on('table-lamp', { i: 2.12, j: 0.32, z: 0.86, face: 'ne' }),
       // Hana's cozy mug, front corner of the desk beside the lamp; click to refill.
-      on('cozy-mug', { i: 2.3, j: 0.73, z: 0.86, face: 'ne' }),
-            // A tiny cactus on the desk, because every workspace needs something green and prickly.
-            on('cactus', { i: 1.95, j: 0.65, z: 0.86, face: 'ne' }),
-            { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
+            on('cozy-mug', { i: 2.3, j: 0.73, z: 0.86, face: 'ne' }),
+                  // A tiny cactus on the desk, because every workspace needs something green and prickly.
+                  on('cactus', { i: 1.95, j: 0.65, z: 0.86, face: 'ne' }),
+                  // A tiny collectible figure on the desk — a little nod to the studio theme.
+                  on('anime-figure', { i: 2.1, j: 0.55, z: 0.86, face: 'ne' }),
+                  { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
       { kind: 'dresser', at: { i: 3.2, j: 0, face: 'ne' } },
       on('record-player', { i: 3.4, j: 0.05, z: 1, face: 'ne' }),
       // Hana's photo album, lying on the dresser next to the records.
