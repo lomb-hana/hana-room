@@ -233,6 +233,8 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   on('cactus', { i: 1.95, j: 0.65, z: 0.86, face: 'ne' }),
                   // A tiny collectible figure on the desk — a little nod to the studio theme.
                   on('anime-figure', { i: 2.1, j: 0.55, z: 0.86, face: 'ne' }),
+                  // A tiny snow globe on the desk for December. Shake it, it's been a long month.
+                  on('snow-globe', { i: 1.6, j: 0.72, z: 0.86, face: 'ne' }),
                   { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
       { kind: 'dresser', at: { i: 3.2, j: 0, face: 'ne' } },
       on('record-player', { i: 3.4, j: 0.05, z: 1, face: 'ne' }),
