@@ -235,6 +235,12 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   on('anime-figure', { i: 2.1, j: 0.55, z: 0.86, face: 'ne' }),
                   // A tiny snow globe on the desk for December. Shake it, it's been a long month.
                   on('snow-globe', { i: 1.6, j: 0.72, z: 0.86, face: 'ne' }),
+                  // Christmas: tree by the window with presents, wreath, stockings and a garland.
+                  { kind: 'christmas-tree', at: { i: 0, j: 6.2, face: 'nw' } },
+                  { kind: 'gift-pile', at: { i: 1.3, j: 6.55, face: 'nw' } },
+                  { kind: 'wreath', at: { i: 5.2, j: 0, z: 1.45, face: 'ne' } },
+                  { kind: 'stockings', at: { i: 3.35, j: 0, z: 1.6, face: 'ne' } },
+                  { kind: 'garland', at: { i: 0.5, j: 0, z: 2.0, face: 'ne' } },
                   { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
       { kind: 'dresser', at: { i: 3.2, j: 0, face: 'ne' } },
       on('record-player', { i: 3.4, j: 0.05, z: 1, face: 'ne' }),
