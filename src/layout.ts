@@ -10,6 +10,7 @@
 import { pk, streamOf } from './engine/press.ts'
 import { footprint, kindOf, type Kind } from './engine/kinds.ts'
 import { ROOM } from './engine/world.ts'
+import { ADVENT_KIND, isAdventSeason } from './engine/advent.ts'
 import type { At, Face, Item, Room } from './types.ts'
 import type { BotSnapshot } from './protocol.ts'
 
@@ -253,6 +254,8 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
       { kind: 'bench-plant', at: { i: 0, j: 5.2, face: 'nw' } },
       { kind: 'note-table', at: { i: 6.72, j: 0, face: 'ne' } },
       on('guestbook', { i: 7.02, j: 0.12, z: 0.7, face: 'ne' }),
+      // Advent calendar on the left wall between the clock and the bookshelf (Dec 1-26, ?advent=on/off).
+      ...(isAdventSeason() ? [{ kind: ADVENT_KIND, at: { i: 0, j: 1.8, z: 1.15, face: 'nw' as Face } }] : []),
     ],
     work: [
       { i: 1.32, j: 1.5, face: 'ne', act: 'type' },

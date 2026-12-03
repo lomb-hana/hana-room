@@ -20,6 +20,7 @@ import { createBoard } from './ui/board.ts'
 import { createGuestbook } from './ui/guestbook.ts'
 import { createPhotobook } from './ui/photobook.ts'
 import { DRINKS, MUG_KIND, refillCaption } from './engine/mug.ts'
+import { ADVENT_KIND, adventLine } from './engine/advent.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -61,6 +62,8 @@ const guestbook = createGuestbook({
 const photobook = createPhotobook({ host: view, onFlip: () => sound.play('page') })
 // Refills of Hana's mug this visit; each click pours the next drink.
 let mugRefills = 0
+// Knocks on the advent calendar this visit (every fifth one gets a different answer).
+let adventClicks = 0
 const skyOverride = parseTimeQuery()
 let sky: SkyState = skyNow(skyOverride)
 let board: BoardData | null = null
@@ -100,6 +103,12 @@ const viewer = createViewer({
       sound.play('tap', { pitch: 5 })
       viewer.setMugDrink(drink)
       hud.toast(refillCaption(mugRefills, drink))
+      return
+    }
+    if (pick?.item === ADVENT_KIND) {
+      adventClicks += 1
+      sound.play('tap', { pitch: 3 })
+      hud.toast(adventLine(new Date(), adventClicks))
       return
     }
     select(pick?.botId ?? null, { focus: !pick?.bot })

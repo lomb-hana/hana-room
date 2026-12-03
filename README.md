@@ -86,6 +86,10 @@ Set `PHOTO_NO_GIT=1` to only copy and update the manifest without committing.
 
 Click the little steaming mug on the desk, beside the lamp, to refill it. Each refill pours the next drink (hot cocoa, chai, black coffee, peppermint tea, apple cider), changes the color inside, and pops up a short caption from Hana. The steam holds still when reduced motion is on.
 
+## Advent calendar
+
+From Dec 1 through Dec 26 (Houston time) a little framed advent calendar hangs on the left wall between the clock and the bookshelf. Its 24 doors open one per day (open doors show a tiny treat); click it for Hana's line of the day, and knock a few times to find out how she feels about greedy door-openers. `?advent=on` shows it any time, `?advent=off` hides it.
+
 ## Corkboard
 
 Click the corkboard on the back wall to read Hana's hot take of the day, a pinned photo when there is one, and a few notes. The board is `public/board.json` (optional `pin` has `src`, `alt`, and `caption`; photos live under `public/board/`):

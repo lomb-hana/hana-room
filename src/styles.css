@@ -84,7 +84,8 @@ textarea {
 #stage.is-board,
 #stage.is-book,
 #stage.is-album,
-#stage.is-mug {
+#stage.is-mug,
+#stage.is-advent {
   cursor: pointer;
 }
 #stage.is-drag {
