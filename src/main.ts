@@ -21,6 +21,7 @@ import { createGuestbook } from './ui/guestbook.ts'
 import { createPhotobook } from './ui/photobook.ts'
 import { DRINKS, MUG_KIND, refillCaption } from './engine/mug.ts'
 import { ADVENT_KIND, adventLine } from './engine/advent.ts'
+import { GLOBE_KIND, globeLine } from './engine/globe.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -64,6 +65,8 @@ const photobook = createPhotobook({ host: view, onFlip: () => sound.play('page')
 let mugRefills = 0
 // Knocks on the advent calendar this visit (every fifth one gets a different answer).
 let adventClicks = 0
+// Shakes of the snow globe this visit (the tenth one is a blizzard).
+let globeShakes = 0
 const skyOverride = parseTimeQuery()
 let sky: SkyState = skyNow(skyOverride)
 let board: BoardData | null = null
@@ -109,6 +112,13 @@ const viewer = createViewer({
       adventClicks += 1
       sound.play('tap', { pitch: 3 })
       hud.toast(adventLine(new Date(), adventClicks))
+      return
+    }
+    if (pick?.item === GLOBE_KIND) {
+      globeShakes += 1
+      sound.play('tap', { pitch: 7 })
+      viewer.shakeGlobe(globeShakes === 10)
+      hud.toast(globeLine(globeShakes))
       return
     }
     select(pick?.botId ?? null, { focus: !pick?.bot })

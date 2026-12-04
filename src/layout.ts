@@ -11,6 +11,7 @@ import { pk, streamOf } from './engine/press.ts'
 import { footprint, kindOf, type Kind } from './engine/kinds.ts'
 import { ROOM } from './engine/world.ts'
 import { ADVENT_KIND, isAdventSeason } from './engine/advent.ts'
+import { GLOBE_KIND, isGlobeSeason } from './engine/globe.ts'
 import type { At, Face, Item, Room } from './types.ts'
 import type { BotSnapshot } from './protocol.ts'
 
@@ -234,8 +235,8 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   on('cactus', { i: 1.95, j: 0.65, z: 0.86, face: 'ne' }),
                   // A tiny collectible figure on the desk — a little nod to the studio theme.
                   on('anime-figure', { i: 2.1, j: 0.55, z: 0.86, face: 'ne' }),
-                  // A tiny snow globe on the desk for December. Shake it, it's been a long month.
-                  on('snow-globe', { i: 1.6, j: 0.72, z: 0.86, face: 'ne' }),
+                  // A tiny snow globe on the desk (Dec 1-Jan 6, ?globe=on/off). Click to shake it.
+                  ...(isGlobeSeason() ? [on(GLOBE_KIND, { i: 1.6, j: 0.72, z: 0.86, face: 'ne' })] : []),
                   // Christmas: tree by the window with presents, wreath, stockings and a garland.
                   { kind: 'christmas-tree', at: { i: 0, j: 6.2, face: 'nw' } },
                   { kind: 'gift-pile', at: { i: 1.3, j: 6.55, face: 'nw' } },
