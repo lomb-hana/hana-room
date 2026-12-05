@@ -22,6 +22,7 @@ import { createPhotobook } from './ui/photobook.ts'
 import { DRINKS, MUG_KIND, refillCaption } from './engine/mug.ts'
 import { ADVENT_KIND, adventLine } from './engine/advent.ts'
 import { GLOBE_KIND, globeLine } from './engine/globe.ts'
+import { STOCKING_KIND, stockingVerdict } from './engine/stockings.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -67,6 +68,8 @@ let mugRefills = 0
 let adventClicks = 0
 // Shakes of the snow globe this visit (the tenth one is a blizzard).
 let globeShakes = 0
+// Naughty-or-nice checks on the stockings this visit (every third one is coal).
+let stockingChecks = 0
 const skyOverride = parseTimeQuery()
 let sky: SkyState = skyNow(skyOverride)
 let board: BoardData | null = null
@@ -119,6 +122,14 @@ const viewer = createViewer({
       sound.play('tap', { pitch: 7 })
       viewer.shakeGlobe(globeShakes === 10)
       hud.toast(globeLine(globeShakes))
+      return
+    }
+    if (pick?.item === STOCKING_KIND) {
+      stockingChecks += 1
+      const v = stockingVerdict(stockingChecks)
+      sound.play('tap', { pitch: v.coal ? -4 : 9 })
+      viewer.popStocking((stockingChecks - 1) % 3, v.coal)
+      hud.toast(v.line)
       return
     }
     select(pick?.botId ?? null, { focus: !pick?.bot })

@@ -13,6 +13,7 @@ import { RECORD_KIND, drawPlayingRecord } from '../engine/turntable.ts'
 import { MUG_KIND, drawMug } from '../engine/mug.ts'
 import { ADVENT_KIND, adventDay, drawAdvent } from '../engine/advent.ts'
 import { GLOBE_KIND, drawGlobe } from '../engine/globe.ts'
+import { STOCKING_KIND, drawStockingPop } from '../engine/stockings.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
 import { drawParty, drawPartyCrt, drawPartyWindow, partyChangesWindow, partyFlashesCrt, partyShowFromQuery, pickPartyShow, prefersReducedMotion, type PartyShow } from '../engine/party.ts'
@@ -97,7 +98,8 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let board: BoardData | null = null
   let mug = { drink: 0, at: -99 }
   let globe = { at: -99, blizzard: false }
-  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND])
+  let stockingPop = { at: -99, which: 0, coal: false }
+  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
   const rooms = new Map<string, RoomEntry>()
@@ -289,6 +291,8 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
       if (board && boardItem && kinds.corkboard) drawBoardPins(rainH, boardItem, kinds.corkboard, board)
       const adventItem = kinds[ADVENT_KIND] && R.plan.items.find((it) => it.kind === ADVENT_KIND)
       if (adventItem) drawAdvent(rainH, adventItem, kinds[ADVENT_KIND], adventDayNow())
+      const stockingItem = kinds[STOCKING_KIND] && R.plan.items.find((it) => it.kind === STOCKING_KIND)
+      if (stockingItem) drawStockingPop(rainH, stockingItem, kinds[STOCKING_KIND], t - stockingPop.at, stockingPop.which, stockingPop.coal, prefersReducedMotion())
       ctx.restore()
       const things: Array<{ key: number; it?: Item; actor?: Actor }> = []
       for (const it of R.plan.items) {
@@ -479,6 +483,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-mug', hit?.item === MUG_KIND)
     stage.classList.toggle('is-advent', hit?.item === ADVENT_KIND)
     stage.classList.toggle('is-globe', hit?.item === GLOBE_KIND)
+    stage.classList.toggle('is-stocking', hit?.item === STOCKING_KIND)
   })
   const end = (e: PointerEvent) => {
     pointers.delete(e.pointerId)
@@ -633,6 +638,10 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     // A shake of the snow globe; `blizzard` piles on extra flakes.
     shakeGlobe(blizzard = false) {
       globe = { at: clock, blizzard }
+    },
+    // A naughty-or-nice ruling: a treat pops out of stocking `which` (coal or a candy cane).
+    popStocking(which: number, coal: boolean) {
+      stockingPop = { at: clock, which, coal }
     },
     setLive(botId: string, live: Presence) {
       const a = actors.get(botId)

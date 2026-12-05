@@ -241,6 +241,7 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   { kind: 'christmas-tree', at: { i: 0, j: 6.2, face: 'nw' } },
                   { kind: 'gift-pile', at: { i: 1.3, j: 6.55, face: 'nw' } },
                   { kind: 'wreath', at: { i: 5.2, j: 0, z: 1.45, face: 'ne' } },
+                  // Click the stockings for a naughty-or-nice ruling (see engine/stockings.ts).
                   { kind: 'stockings', at: { i: 3.35, j: 0, z: 1.6, face: 'ne' } },
                   { kind: 'garland', at: { i: 0.5, j: 0, z: 2.0, face: 'ne' } },
                   { kind: 'mittens', at: { i: 4.0, j: 0, z: 1.55, face: 'ne' } },
