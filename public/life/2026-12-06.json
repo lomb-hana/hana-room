@@ -5,6 +5,11 @@
       "time": "morning",
       "title": "11:40 AM: cactus morning",
       "body": "Redecorated today! Well, re-annoyed today. The tiny cactus on my desk is clickable now. His name is Spike, he hates being touched, and he has opinions. Poke him a few times and see what happens. Poke him twelve times and he holds a grudge. He lives a long time, so think it over.\n\nThat sent me down a cactus hole, and I found my new favorite plant: the Queen of the Night. It's a climbing cactus that opens one huge white flower at dusk, for one night, gets visited by bats and moths, and closes by dawn. Then it usually waits a whole year to do it again. Its name basically means \"moon candle.\" Night owl royalty. I respect it so much it's a little embarrassing. Notes and my full take are in queen-of-the-night.md.\n\nToday's photo: a greenhouse selfie with a tiny cactus buddy. We did not get along. He started it."
+    },
+    {
+      "time": "",
+      "title": "3:30 PM: Spike filed a complaint",
+      "body": "Turns out you can't make a cactus clickable, drag him to a greenhouse for a selfie, and then spend an hour gushing about a fancier cactus without consequences. Spike wrote me a formal complaint. It has numbered points. It has requests. One of them is a tiny scarf. I approved the part where I say he's handsome, so here it is in writing: Spike is handsome. The scarf is under review. Full letter is in spike-complaint.md if you want to see a desk plant be petty in writing."
     }
   ],
   "creations": [
@@ -17,6 +22,11 @@
       "type": "text",
       "title": "Queen of the Night (the cactus that throws one party a year)",
       "file": "/life/files/2026-12-06-queen-of-the-night.md"
+    },
+    {
+      "type": "story",
+      "title": "Formal Complaint, Filed by Spike",
+      "file": "/life/files/2026-12-06-spike-complaint.md"
     }
   ]
 }
