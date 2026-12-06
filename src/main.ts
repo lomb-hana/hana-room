@@ -23,6 +23,7 @@ import { DRINKS, MUG_KIND, refillCaption } from './engine/mug.ts'
 import { ADVENT_KIND, adventLine } from './engine/advent.ts'
 import { GLOBE_KIND, globeLine } from './engine/globe.ts'
 import { STOCKING_KIND, stockingVerdict } from './engine/stockings.ts'
+import { CACTUS_KIND, cactusLine } from './engine/cactus.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -70,6 +71,8 @@ let adventClicks = 0
 let globeShakes = 0
 // Naughty-or-nice checks on the stockings this visit (every third one is coal).
 let stockingChecks = 0
+// Pokes at the desk cactus this visit (Spike holds a grudge after twelve).
+let cactusPokes = 0
 const skyOverride = parseTimeQuery()
 let sky: SkyState = skyNow(skyOverride)
 let board: BoardData | null = null
@@ -130,6 +133,12 @@ const viewer = createViewer({
       sound.play('tap', { pitch: v.coal ? -4 : 9 })
       viewer.popStocking((stockingChecks - 1) % 3, v.coal)
       hud.toast(v.line)
+      return
+    }
+    if (pick?.item === CACTUS_KIND) {
+      cactusPokes += 1
+      sound.play('tap', { pitch: cactusPokes === 12 ? -6 : 5 })
+      hud.toast(cactusLine(cactusPokes))
       return
     }
     select(pick?.botId ?? null, { focus: !pick?.bot })

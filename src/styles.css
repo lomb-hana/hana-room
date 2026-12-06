@@ -87,7 +87,8 @@ textarea {
 #stage.is-mug,
 #stage.is-advent,
 #stage.is-globe,
-#stage.is-stocking {
+#stage.is-stocking,
+#stage.is-cactus {
   cursor: pointer;
 }
 #stage.is-drag {
