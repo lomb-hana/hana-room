@@ -115,6 +115,10 @@ From mid-October to early December (Houston time) a few original little leaves d
 
 During Thanksgiving week (the Monday before through Thanksgiving Day, Houston time) an original little pumpkin parade balloon floats slowly across the window. Add `?parade=on` to force it on, or `?parade=off` to hide it.
 
+## Geminid meteors
+
+During the Geminids (Dec 4-17, Houston time) the window gets an occasional shooting star at night, and a lot more on peak nights (Dec 13 and 14). Clouds or rain hide them, and reduced motion turns them off. Force them with `?meteors=on`, `?meteors=peak` or `?meteors=off` (try `?time=night&weather=clear&meteors=peak`).
+
 ## Guestbook
 
 Click the closed guestbook on the little table under the corkboard to open it. Visitors leave a name (max 24 characters) and a note (max 200). Entries are plain text only: HTML is stripped, URLs are removed, and a server-side filter rejects slurs (including common obfuscations) with a friendly error. The blocklist stays on the server and is not shipped to the client. The list is public and rate limited to one note per IP every 10 minutes.

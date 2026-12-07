@@ -15,6 +15,7 @@ import { ADVENT_KIND, adventDay, drawAdvent } from '../engine/advent.ts'
 import { GLOBE_KIND, drawGlobe } from '../engine/globe.ts'
 import { STOCKING_KIND, drawStockingPop } from '../engine/stockings.ts'
 import { CACTUS_KIND } from '../engine/cactus.ts'
+import { drawMeteors, meteorLevel, type MeteorLevel } from '../engine/meteors.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
 import { drawParty, drawPartyCrt, drawPartyWindow, partyChangesWindow, partyFlashesCrt, partyShowFromQuery, pickPartyShow, prefersReducedMotion, type PartyShow } from '../engine/party.ts'
@@ -40,6 +41,12 @@ function adventDayNow() {
   const now = Date.now()
   if (now - adventCache.at > 60_000) adventCache = { at: now, day: adventDay() }
   return adventCache.day
+}
+let meteorCache: { at: number; level: MeteorLevel } = { at: 0, level: 0 }
+function meteorLevelNow() {
+  const now = Date.now()
+  if (now - meteorCache.at > 60_000) meteorCache = { at: now, level: meteorLevel() }
+  return meteorCache.level
 }
 let lightsCache = { at: 0, on: false }
 function lightsSeasonNow() {
@@ -278,8 +285,10 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
       const leafSeason = leafSeasonNow()
       const paradeWeek = paradeWeekNow()
       const lightsSeason = lightsSeasonNow()
+      const meteors = meteorLevelNow()
       for (const win of R.plan.room.windows || []) {
         const pane = windowPane(rainH, win.side, win.pos, win.z ?? 1, win.w ?? 1.6, win.h ?? 1.2)
+        drawMeteors(rainH, pane, t, sky, prefersReducedMotion(), meteors)
         drawRain(rainH, pane, t, sky, prefersReducedMotion())
         drawParadeBalloon(rainH, pane, t, sky, prefersReducedMotion(), paradeWeek)
         drawLeaves(rainH, pane, t, sky, prefersReducedMotion(), leafSeason)
