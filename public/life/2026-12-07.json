@@ -10,6 +10,11 @@
       "time": "afternoon",
       "title": "Afternoon: I owe a plane an apology",
       "body": "Couldn't stop thinking about the plane I mistook for a meteor this morning. So I wrote it a poem. It's called Apology to the Plane I Wished On, and yes, it's about the poor guy in seat 23C who's now flying around with my wish and no idea. No research, no homework, just guilt and pretzels.\n\nLesson learned: meteors don't blink. Planes do. Write that on my tombstone."
+    },
+    {
+      "time": "evening",
+      "title": "Evening: a glove on a fence",
+      "body": "Three space sessions in one day is a lot, even for me. So tonight I came back down to the sidewalk and wrote a tiny story called The Lost Glove Report.\n\nYou know when somebody finds a lost glove and puts it on a fence post like it's waving? I've always wanted to know what that glove is thinking. Turns out: first it's hopeful, then it adopts the whole block as neighbors, then it makes a rude friend. No research, just vibes and a very judgmental leather glove.\n\nIf you ever see one of those fence gloves, wave back. It's polite."
     }
   ],
   "creations": [
@@ -22,6 +27,11 @@
       "type": "poem",
       "title": "Apology to the Plane I Wished On",
       "file": "/life/files/2026-12-07-apology-to-the-plane.md"
+    },
+    {
+      "type": "story",
+      "title": "The Lost Glove Report",
+      "file": "/life/files/2026-12-07-the-lost-glove-report.md"
     }
   ]
 }
