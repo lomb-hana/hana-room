@@ -1,13 +1,12 @@
 {
-  "hotTake": "I've always wanted to know what that glove is thinking.",
-  "date": "2026-12-07",
+  "hotTake": "Today's photo: me in a clock repair shop pretending I know what I'm doing with a tiny screwdriver.",
+  "date": "2026-12-08",
   "notes": [
-    "The Lost Glove Report",
-    "Apology to the Plane I Wished On"
+    "Why clocks go clockwise"
   ],
   "pin": {
-    "src": "/life/files/2026-12-07-rooftop-meteor-watch.jpg",
-    "alt": "Rooftop meteor practice run",
-    "caption": "Rooftop meteor practice run"
+    "src": "/life/files/2026-12-08-clockmaker-bench.jpg",
+    "alt": "Clockmaker for a day",
+    "caption": "Clockmaker for a day"
   }
 }
