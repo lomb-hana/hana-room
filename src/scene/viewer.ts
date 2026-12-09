@@ -16,6 +16,7 @@ import { GLOBE_KIND, drawGlobe } from '../engine/globe.ts'
 import { STOCKING_KIND, drawStockingPop } from '../engine/stockings.ts'
 import { CACTUS_KIND } from '../engine/cactus.ts'
 import { CLOCK_KIND } from '../engine/clock.ts'
+import { TV_KIND } from '../engine/tv.ts'
 import { drawMeteors, meteorLevel, type MeteorLevel } from '../engine/meteors.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
@@ -108,7 +109,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let mug = { drink: 0, at: -99 }
   let globe = { at: -99, blizzard: false }
   let stockingPop = { at: -99, which: 0, coal: false }
-  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND])
+  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
   const rooms = new Map<string, RoomEntry>()
@@ -497,6 +498,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-stocking', hit?.item === STOCKING_KIND)
     stage.classList.toggle('is-cactus', hit?.item === CACTUS_KIND)
     stage.classList.toggle('is-clock', hit?.item === CLOCK_KIND)
+    stage.classList.toggle('is-tv', hit?.item === TV_KIND)
   })
   const end = (e: PointerEvent) => {
     pointers.delete(e.pointerId)
