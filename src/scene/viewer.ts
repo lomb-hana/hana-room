@@ -2,7 +2,7 @@
 // cache at whole device pixels per dot, then blitted at the zoom; the mascots are drawn
 // live every frame, sorted in among the things of their room.
 
-import { iso, mkHand, lerp, streamOf, clamp } from '../engine/press.ts'
+import { iso, mkHand, lerp, streamOf, clamp, pip } from '../engine/press.ts'
 import { WALL_H, roomBounds, roomOrigin, windowPane } from '../engine/world.ts'
 import { dimOf, drawFairyLights, drawLeaves, drawParadeBalloon, drawRain, isLeafSeason, isLightsSeason, isParadeWeek, skyKey, skyNow, type SkyState } from '../engine/sky.ts'
 import { drawBoardPins, type BoardData } from '../engine/board-draw.ts'
@@ -17,6 +17,7 @@ import { STOCKING_KIND, drawStockingPop } from '../engine/stockings.ts'
 import { CACTUS_KIND } from '../engine/cactus.ts'
 import { CLOCK_KIND } from '../engine/clock.ts'
 import { TV_KIND } from '../engine/tv.ts'
+import { WINDOW_KIND } from '../engine/window.ts'
 import { drawMeteors, meteorLevel, type MeteorLevel } from '../engine/meteors.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
@@ -413,6 +414,8 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   const pointers = new Map<number, [number, number]>()
   let pinch: { d: number; z: number } | null = null
 
+  // A plain hand just for window-pane geometry when hit testing (points only, no ink).
+  const paneH = mkHand(ctx, { seed: 8, fine: true })
   function pick(px: number, py: number) {
     const [wx, wy] = toWorld(px, py)
     // Bots first: a circle round the body.
@@ -439,6 +442,13 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
       }
     }
     if (prop) return { botId: prop.botId, bot: false, item: prop.item }
+    // The window pane on the back wall, after props so the tree in front of it still wins.
+    for (const R of [...rooms.values()].reverse()) {
+      for (const win of R.plan.room.windows || []) {
+        const pane = windowPane(paneH, win.side, win.pos, win.z ?? 1, win.w ?? 1.6, win.h ?? 1.2)
+        if (pip(pane, wx - R.ox, wy - R.oy)) return { botId: R.plan.botId, bot: false, item: WINDOW_KIND }
+      }
+    }
     // Then the room whose floor diamond (or walls above it) is under the pointer.
     for (const R of [...rooms.values()].reverse()) {
       const lx = wx - R.ox
@@ -499,6 +509,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-cactus', hit?.item === CACTUS_KIND)
     stage.classList.toggle('is-clock', hit?.item === CLOCK_KIND)
     stage.classList.toggle('is-tv', hit?.item === TV_KIND)
+    stage.classList.toggle('is-window', hit?.item === WINDOW_KIND)
   })
   const end = (e: PointerEvent) => {
     pointers.delete(e.pointerId)

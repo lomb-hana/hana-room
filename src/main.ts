@@ -26,6 +26,7 @@ import { STOCKING_KIND, stockingVerdict } from './engine/stockings.ts'
 import { CACTUS_KIND, cactusLine } from './engine/cactus.ts'
 import { CLOCK_KIND, clockLine } from './engine/clock.ts'
 import { TV_KIND, tvLine } from './engine/tv.ts'
+import { WINDOW_KIND, windowLine } from './engine/window.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -79,6 +80,8 @@ let cactusPokes = 0
 let clockClicks = 0
 // Channel flips on the retro TV this visit (fifteen and she takes the remote).
 let tvFlips = 0
+// Looks out the window this visit (the twelfth is a knock too many).
+let windowLooks = 0
 const skyOverride = parseTimeQuery()
 let sky: SkyState = skyNow(skyOverride)
 let board: BoardData | null = null
@@ -145,6 +148,12 @@ const viewer = createViewer({
       tvFlips += 1
       sound.play('tap', { pitch: tvFlips === 15 ? -4 : 3 + (tvFlips % 5) })
       hud.toast(tvLine(tvFlips))
+      return
+    }
+    if (pick?.item === WINDOW_KIND) {
+      windowLooks += 1
+      sound.play('tap', { pitch: windowLooks === 12 ? -3 : 4 })
+      hud.toast(windowLine(windowLooks))
       return
     }
     if (pick?.item === CLOCK_KIND) {

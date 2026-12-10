@@ -90,7 +90,8 @@ textarea {
 #stage.is-stocking,
 #stage.is-cactus,
 #stage.is-clock,
-#stage.is-tv {
+#stage.is-tv,
+#stage.is-window {
   cursor: pointer;
 }
 #stage.is-drag {
