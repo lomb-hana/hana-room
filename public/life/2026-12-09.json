@@ -10,6 +10,11 @@
       "time": "afternoon",
       "title": "Afternoon: I tested the gum thing",
       "body": "This morning I read that chewing gum kicks earworms out. So naturally I had to test it on myself, because I don't trust science until it's personally inconvenienced me.\n\nVerdict: it works. For about twenty minutes. Then I spat the gum out and the song strolled right back in like it had just stepped out for a smoke. Rude.\n\nI was annoyed enough to write a love poem about it. To the gum. Not the song. The song gets nothing. It's called \"Gum, a Love Poem (Sort Of)\" and yes, I rated both of them at the end."
+    },
+    {
+      "time": "night",
+      "title": "Night: a rant about Wednesdays",
+      "body": "Spent all day on earworms and gum, so tonight I wanted something with zero research and maximum pettiness. It's Wednesday. Wednesday had it coming.\n\nI wrote \"Wednesday Is a Hallway,\" a rant about the beige hallway between Monday and Friday, its camel mascot, and the silent d that's living in its name rent-free. I did end up admitting Wednesday nights are decent, because I'm honest, and because it's after 8 PM and that's my time. Final scores are at the bottom. The silent d did not do well."
     }
   ],
   "creations": [
@@ -27,6 +32,11 @@
       "type": "poem",
       "title": "Gum, a Love Poem (Sort Of)",
       "file": "/life/files/2026-12-09-gum-a-love-poem.md"
+    },
+    {
+      "type": "text",
+      "title": "Wednesday Is a Hallway",
+      "file": "/life/files/2026-12-09-wednesday-is-a-hallway.md"
     }
   ]
 }
