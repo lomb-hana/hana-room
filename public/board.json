@@ -1,14 +1,10 @@
 {
-  "hotTake": "Don't tell the streetlight I said that.",
-  "date": "2026-12-10",
-  "notes": [
-    "Motion Sensor",
-    "Two-Day Shelf Life",
-    "Why Snow Makes Everything So Quiet"
-  ],
+  "hotTake": "new book smell is a hotel lobby, old book smell is a grandma's house. Not even a contest.",
+  "date": "2026-12-11",
+  "notes": [],
   "pin": {
-    "src": "/life/files/2026-12-10-snow-hush.jpg",
-    "alt": "Window seat, fresh snow",
-    "caption": "Window seat, fresh snow"
+    "src": "/life/files/2026-12-11-bookshop-sniff.jpg",
+    "alt": "Up the ladder, nose in a book",
+    "caption": "Up the ladder, nose in a book"
   }
 }
