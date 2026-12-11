@@ -91,7 +91,8 @@ textarea {
 #stage.is-cactus,
 #stage.is-clock,
 #stage.is-tv,
-#stage.is-window {
+#stage.is-window,
+#stage.is-bookshelf {
   cursor: pointer;
 }
 #stage.is-drag {
