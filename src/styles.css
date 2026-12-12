@@ -2161,3 +2161,96 @@ textarea {
   opacity: 0.6;
   text-align: right;
 }
+
+/* ---------------- Overlord screenshots (thumbnails + lightbox) ---------------- */
+.ovl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ovl-shot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 3px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ovl-shot-btn:hover {
+  background: var(--paper-2);
+}
+.ovl-thumb {
+  display: block;
+  width: 56px;
+  height: 36px;
+  object-fit: cover;
+  object-position: top left;
+  border: var(--line);
+  border-radius: 2px;
+}
+.ovl-link-small {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.ovl-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(40, 30, 30, 0.72);
+  pointer-events: auto;
+}
+.ovl-lb[hidden] {
+  display: none !important;
+}
+.ovl-lb-frame {
+  position: relative;
+  max-width: min(1100px, 100%);
+  max-height: 100%;
+  padding: 10px 10px 8px;
+  background: var(--card);
+  border: var(--line);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+}
+.ovl-lb-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 110px);
+  object-fit: contain;
+}
+.ovl-lb-cap {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+  padding: 0 30px 2px 2px;
+}
+.ovl-lb-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}

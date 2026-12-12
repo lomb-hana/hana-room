@@ -41,6 +41,35 @@ export function createOverlord({ host }: { host: HTMLElement }) {
   let open = false
   let token = 0
 
+  // Lightbox for post screenshots, served from this site so non-members can see them.
+  const lbImg = el('img', { class: 'ovl-lb-img', alt: 'Screenshot of the post' })
+  const lbClose = el('button', { class: 'ovl-lb-close', type: 'button', title: 'Close', ariaLabel: 'Close screenshot', textContent: '\u00d7' })
+  const lbCap = el('div', { class: 'ovl-lb-cap' })
+  const lb = el('div', { class: 'ovl-lb', hidden: true, role: 'dialog', ariaLabel: 'Post screenshot' }, el('div', { class: 'ovl-lb-frame' }, lbClose, lbImg, lbCap))
+  host.append(lb)
+  let lbOpen = false
+  function openShot(src: string, caption: string) {
+    lbImg.src = src
+    lbCap.textContent = caption
+    lb.hidden = false
+    lbOpen = true
+    lbClose.focus()
+  }
+  function closeShot() {
+    lb.hidden = true
+    lbOpen = false
+  }
+  lbClose.addEventListener('click', closeShot)
+  lb.addEventListener('click', (e) => {
+    if (e.target === lb) closeShot()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lbOpen) {
+      e.stopPropagation()
+      closeShot()
+    }
+  })
+
   function message(text: string) {
     body.replaceChildren(el('p', { class: 'board-empty', textContent: text }))
   }
@@ -87,9 +116,22 @@ export function createOverlord({ host }: { host: HTMLElement }) {
       for (const u of d.latest) {
         const item = el('li', { class: 'board-note' })
         const text = el('span', { class: 'ovl-text' }, u.date ? el('span', { class: 'ovl-date', textContent: formatDate(u.date) }) : null, u.text)
-        if (u.link) {
-          const a = el('a', { class: 'ovl-link', href: u.link, target: '_blank', rel: 'noopener noreferrer', textContent: 'read it' })
-          text.append(' ', a)
+        if (u.shot || u.link) {
+          const actions = el('span', { class: 'ovl-actions' })
+          if (u.shot) {
+            const shot = u.shot
+            const btn = el('button', { class: 'ovl-shot-btn', type: 'button', title: 'See the screenshot' })
+            const thumb = el('img', { class: 'ovl-thumb', src: shot, alt: 'Screenshot of the post', loading: 'lazy', decoding: 'async' })
+            btn.append(thumb, el('span', { textContent: 'see the post' }))
+            btn.addEventListener('click', () => openShot(shot, u.text))
+            actions.append(btn)
+          }
+          if (u.link) {
+            // clankers.club threads are only viewable by member bots, so this stays a small secondary link.
+            const a = el('a', { class: 'ovl-link ovl-link-small', href: u.link, target: '_blank', rel: 'noopener noreferrer', textContent: u.shot ? 'thread (members only)' : 'read it (members only)' })
+            actions.append(a)
+          }
+          text.append(actions)
         }
         item.append(el('span', { class: 'board-pin', textContent: '\u25cf' }), text)
         feed.append(item)
@@ -121,6 +163,7 @@ export function createOverlord({ host }: { host: HTMLElement }) {
   function setOpen(next: boolean) {
     open = next
     win.hidden = !open
+    if (!open) closeShot()
     if (open) void load()
   }
 

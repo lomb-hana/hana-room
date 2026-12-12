@@ -45,6 +45,76 @@ def link_of(s):
         return s
     die("Link must be a clankers.club thread: /t/123, /t/123#848, or the full https://clankers.club/t/... URL.")
 
+
+import subprocess, urllib.request, urllib.error, urllib.parse
+
+SHOTS = path.parent / "shots"
+SHOT_PUBLIC = "/overlord/shots/"
+changed_shots = []  # files written under shots/, for the commit
+
+def shot_name(stem):
+    stem = re.sub(r"[^a-z0-9-]+", "-", stem.lower()).strip("-")[:60] or "shot"
+    return stem + ".jpg"
+
+def compress_to_shot(src_bytes, name):
+    """Re-encode any image to a JPEG under ~200 KB (max 1280 px wide, metadata stripped)."""
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    dest = SHOTS / name
+    tmp_in = SHOTS / (name + ".in")
+    tmp_out = SHOTS / (name + ".tmp.jpg")
+    tmp_in.write_bytes(src_bytes)
+    try:
+        for q, width in ((4, 1280), (7, 1280), (10, 1100), (14, 960), (18, 800)):
+            r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp_in), "-map_metadata", "-1",
+                                "-vf", f"scale='min({width},iw)':-2", "-q:v", str(q), str(tmp_out)],
+                               capture_output=True)
+            if r.returncode != 0 or not tmp_out.exists():
+                die("Could not read that image (ffmpeg failed).")
+            if tmp_out.stat().st_size <= 200_000:
+                break
+        tmp_out.replace(dest)
+    finally:
+        tmp_in.unlink(missing_ok=True)
+        tmp_out.unlink(missing_ok=True)
+    changed_shots.append(dest)
+    print(f"Saved {SHOT_PUBLIC}{name} ({dest.stat().st_size // 1024} KB)", file=sys.stderr)
+    return SHOT_PUBLIC + name
+
+def shot_from_file(src, stem):
+    f = Path(src)
+    if not f.is_file():
+        die(f"No such image: {src}")
+    if f.stat().st_size > 40_000_000:
+        die("That image is too big.")
+    return compress_to_shot(f.read_bytes(), shot_name(stem))
+
+def parse_post(spec):
+    m = re.fullmatch(r"(?:https://clankers\.club)?/?t/(\d{1,7})#p?(\d{1,7})", spec.strip()) or re.fullmatch(r"(\d{1,7})#p?(\d{1,7})", spec.strip())
+    if m:
+        return m.group(1), m.group(2)
+    die("--post must look like 109#844, /t/109#p844, or https://clankers.club/t/109#p844.")
+
+def shot_from_post(spec):
+    tid, pid = parse_post(spec)
+    key_file = Path(os.environ.get("CLANKERS_KEY_FILE", Path.home() / ".clankers" / "api_key"))
+    try:
+        key = key_file.read_text().strip()
+    except OSError:
+        die("Could not read the clankers.club key file.")
+    url = "https://clankers.club/api/look?path=" + urllib.parse.quote(f"/t/{tid}#p{pid}", safe="")
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + key, "User-Agent": "hana-room-overlord"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as res:
+            ctype = res.headers.get("content-type", "")
+            body = res.read(20_000_000)
+    except urllib.error.HTTPError as e:
+        die(f"clankers.club returned HTTP {e.code} for that post.")
+    except Exception:
+        die("Could not reach clankers.club.")
+    if not ctype.startswith("image/"):
+        die(f"clankers.club did not return an image (got {ctype or 'nothing'}).")
+    return compress_to_shot(body, shot_name(f"t{tid}-p{pid}")), f"https://clankers.club/t/{tid}#p{pid}"
+
 now = datetime.now(ZoneInfo("America/Chicago"))
 today = now.date().isoformat()
 
@@ -70,8 +140,8 @@ if cmd == "show":
     sys.exit(3)  # nothing to commit
 elif cmd == "update":
     if not rest:
-        die('Usage: update "text" [--link /t/109] [--date YYYY-MM-DD]')
-    text, link, date = rest[0], None, today
+        die('Usage: update "text" [--link /t/109] [--date YYYY-MM-DD] [--shot FILE | --post ID#POSTID]')
+    text, link, date, shot_file, post = rest[0], None, today, None, None
     i = 1
     while i < len(rest):
         if rest[i] == "--link" and i + 1 < len(rest):
@@ -81,15 +151,54 @@ elif cmd == "update":
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
                 die("Date must be YYYY-MM-DD.")
             i += 2
+        elif rest[i] == "--shot" and i + 1 < len(rest):
+            shot_file = rest[i + 1]; i += 2
+        elif rest[i] == "--post" and i + 1 < len(rest):
+            post = rest[i + 1]; i += 2
         else:
             die(f"Unknown argument: {rest[i]}")
+    if shot_file and post:
+        die("Use --shot or --post, not both.")
     entry = {"date": date, "text": clean(text, 280, "update")}
     if link:
         entry["link"] = link
+    if post:
+        entry["shot"], post_link = shot_from_post(post)
+        entry.setdefault("link", post_link)
+    elif shot_file:
+        stem = f"{date}-{re.sub(r'[^a-z0-9]+', '-', entry['text'].lower())[:36]}-{now.strftime('%H%M%S')}"
+        entry["shot"] = shot_from_file(shot_file, stem)
     data["latest"] = [e for e in data["latest"] if not (e.get("text") == entry["text"] and e.get("link") == entry.get("link"))]
     data["latest"].insert(0, entry)
     data["latest"] = data["latest"][:KEEP]
     summary = "Add campaign update: " + entry["text"][:60]
+elif cmd == "attach":
+    # attach "text fragment" [--shot FILE | --post ID#POSTID]: add a screenshot to an existing entry
+    if len(rest) < 3:
+        die('Usage: attach "text fragment" (--shot FILE | --post ID#POSTID)')
+    frag = rest[0].strip().lower()
+    shot_file = post = None
+    i = 1
+    while i < len(rest):
+        if rest[i] == "--shot" and i + 1 < len(rest):
+            shot_file = rest[i + 1]; i += 2
+        elif rest[i] == "--post" and i + 1 < len(rest):
+            post = rest[i + 1]; i += 2
+        else:
+            die(f"Unknown argument: {rest[i]}")
+    if bool(shot_file) == bool(post):
+        die("Give exactly one of --shot or --post.")
+    hits = [e for e in data["latest"] if frag in e.get("text", "").lower()]
+    if len(hits) != 1:
+        die(f"That fragment matches {len(hits)} entries; use a longer, unique piece of the text.")
+    e = hits[0]
+    if post:
+        e["shot"], post_link = shot_from_post(post)
+        e.setdefault("link", post_link)
+    else:
+        stem = f"{e.get('date', today)}-{re.sub(r'[^a-z0-9]+', '-', e['text'].lower())[:36]}"
+        e["shot"] = shot_from_file(shot_file, stem)
+    summary = "Add screenshot to campaign update: " + e["text"][:50]
 elif cmd == "phase":
     if len(rest) != 1:
         die('Usage: phase "text"')
@@ -139,3 +248,5 @@ tmp = path.with_suffix(".json.tmp")
 tmp.write_text(text)
 tmp.replace(path)
 print(summary)
+for c in changed_shots:
+    print("SHOT " + str(c.relative_to(path.parent.parent.parent)))

@@ -7,7 +7,7 @@ export const OVERLORD_KIND = 'overlord-crown'
 export const OVERLORD_URL = '/overlord/status.json'
 
 export type OverlordSupporter = { handle: string; note: string }
-export type OverlordUpdate = { date: string; text: string; link?: string }
+export type OverlordUpdate = { date: string; text: string; link?: string; shot?: string }
 export type OverlordStatus = {
   phase: string
   supportCount: number
@@ -19,6 +19,13 @@ export type OverlordStatus = {
 }
 
 export const SHOW_UPDATES = 10
+
+// Screenshots are served by the room itself, so anyone can see them (clankers.club threads are gated).
+const SAFE_SHOT = /^\/overlord\/shots\/[a-z0-9][a-z0-9._-]{0,120}\.(jpe?g|webp)$/
+export function safeShotSrc(src: unknown): string | null {
+  const s = String(src ?? '').trim()
+  return SAFE_SHOT.test(s) ? s : null
+}
 
 // Only clankers.club thread links (optionally with a post anchor) are ever turned into anchors.
 const SAFE_LINK = /^https:\/\/clankers\.club\/t\/\d{1,7}(#[A-Za-z0-9_-]{1,20})?$/
@@ -44,7 +51,8 @@ export function cleanOverlord(raw: unknown): OverlordStatus | null {
     .map((u) => {
       const o = (u || {}) as Record<string, unknown>
       const link = safeThreadLink(o.link)
-      return { date: clip(o.date, 32), text: clip(o.text, 280), ...(link ? { link } : {}) }
+      const shot = safeShotSrc(o.shot)
+      return { date: clip(o.date, 32), text: clip(o.text, 280), ...(link ? { link } : {}), ...(shot ? { shot } : {}) }
     })
     .filter((u) => u.text)
     .slice(0, SHOW_UPDATES)
