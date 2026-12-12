@@ -12,6 +12,7 @@ import { footprint, kindOf, type Kind } from './engine/kinds.ts'
 import { ROOM } from './engine/world.ts'
 import { ADVENT_KIND, isAdventSeason } from './engine/advent.ts'
 import { GLOBE_KIND, isGlobeSeason } from './engine/globe.ts'
+import { OVERLORD_KIND } from './engine/overlord.ts'
 import type { At, Face, Item, Room } from './types.ts'
 import type { BotSnapshot } from './protocol.ts'
 
@@ -302,6 +303,9 @@ export function planRoom({ snapshot, at, kinds }: { snapshot: BotSnapshot; at: [
   puts.push({ kind: 'clock', at: { i: 0, j: 1.1, z: 1.75, face: 'nw' }, options: { hour, minute } })
   if (snapshot.automations.length) puts.push({ kind: 'calendar', at: { i: 0, j: 2.2, z: 1.3, face: 'nw' } })
   if (snapshot.automations.length) puts.push(on('alarm-clock', { i: 6.9, j: 5.75, z: 0, face: 'ne' }))
+
+  // Hana's ceremonial crown on a pedestal, front right: click it for the Overlord campaign board.
+  puts.push({ kind: OVERLORD_KIND, at: { i: 7.6, j: 2.6, face: 'ne' } })
 
   // Corkboard: live notes are drawn from public/board.json, not from a todo list.
   puts.push({ kind: 'corkboard', at: { i: 6.4, j: 0, z: 1.15, face: 'ne' } })

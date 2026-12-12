@@ -17,6 +17,8 @@ import { safeBoardSrc } from './engine/board-draw.ts'
 import { createTerminal } from './ui/terminal.ts'
 import { createRecords } from './ui/records.ts'
 import { createBoard } from './ui/board.ts'
+import { createOverlord } from './ui/overlord.ts'
+import { OVERLORD_KIND } from './engine/overlord.ts'
 import { createGuestbook } from './ui/guestbook.ts'
 import { createPhotobook } from './ui/photobook.ts'
 import { DRINKS, MUG_KIND, refillCaption } from './engine/mug.ts'
@@ -61,6 +63,7 @@ const sound = createSound()
 const terminal = createTerminal({ host: view })
 const records = createRecords({ host: view })
 const boardUi = createBoard({ host: view })
+const overlordUi = createOverlord({ host: view })
 const guestbook = createGuestbook({
   host: view,
   load: () => api.guestbook(),
@@ -103,8 +106,15 @@ const viewer = createViewer({
       records.toggle()
       return
     }
+    if (pick?.item === OVERLORD_KIND && pick.botId === HANA_ID) {
+      sound.play('tap', { pitch: 6 })
+      boardUi.close()
+      overlordUi.toggle()
+      return
+    }
     if (pick?.item === 'corkboard') {
       sound.play('tap')
+      overlordUi.close()
       boardUi.toggle()
       return
     }

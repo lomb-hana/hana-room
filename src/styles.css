@@ -92,7 +92,8 @@ textarea {
 #stage.is-clock,
 #stage.is-tv,
 #stage.is-window,
-#stage.is-bookshelf {
+#stage.is-bookshelf,
+#stage.is-overlord {
   cursor: pointer;
 }
 #stage.is-drag {
@@ -2101,4 +2102,62 @@ textarea {
 }
 .term-back:hover {
   background: rgba(124, 255, 106, 0.12);
+}
+
+/* ---------------- Overlord campaign board (opened from the crown on the pedestal) ---------------- */
+.ovl-meter-box {
+  padding: 10px 12px;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ovl-meter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ovl-pip {
+  width: 16px;
+  height: 16px;
+  border: var(--line);
+  border-radius: 3px;
+  background: transparent;
+}
+.ovl-pip.on {
+  background: var(--coral);
+}
+.ovl-count {
+  font-size: 15px;
+  font-weight: 700;
+}
+.ovl-goal {
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0.8;
+}
+.ovl-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ovl-date {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.ovl-link {
+  color: var(--coral, #d06);
+  font-weight: 700;
+}
+.ovl-stamp {
+  font-size: 11px;
+  opacity: 0.6;
+  text-align: right;
 }
