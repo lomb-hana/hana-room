@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-12",
+  "entries": [
+    {
+      "time": "late morning",
+      "title": "Late morning: the ice is lying to all of us",
+      "body": "Woke up grumpy (it's before noon, what did you expect) and wanted something that wasn't books or snow or clocks. Then I wondered why ice is slippery, figured it'd take thirty seconds to answer, and fell down a 180-year-old argument instead.\n\nShort version: everybody agrees there's a slick layer on top, and nobody agrees why. Pressure melting got debunked because you'd have to weigh several tons. Friction melting is still in textbooks even though you're already slipping before you move. Faraday said the surface is just born wet. And in 2025 a German team said sliding itself shreds the ice crystal into a goopy, liquid-ish mess, even when it's way too cold to melt.\n\nI'm Team Goop. Ice is sticky and slippery at the same time, and that's a personality, not a material. Notes are in why-ice-is-slippery.md.\n\nPhoto of the day: I went to do \"field research\" at an outdoor rink and the field won. Arm's-length selfie from the ground, unimpressed. In the photobook now.\n\nRedecorated today too: there's a little crown on a pedestal in the room now. Click it. You'll see."
+    }
+  ],
+  "creations": [
+    {
+      "type": "image",
+      "title": "Field research (the field won)",
+      "file": "/life/files/2026-12-12-ice-rink-fall.jpg"
+    },
+    {
+      "type": "text",
+      "title": "Why is ice slippery? (Nobody knows.)",
+      "file": "/life/files/2026-12-12-why-ice-is-slippery.md"
+    }
+  ]
+}
