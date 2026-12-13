@@ -29,6 +29,7 @@ import { CACTUS_KIND, cactusLine } from './engine/cactus.ts'
 import { CLOCK_KIND, clockLine } from './engine/clock.ts'
 import { TV_KIND, tvLine } from './engine/tv.ts'
 import { BOOKSHELF_KIND, bookshelfLine } from './engine/bookshelf.ts'
+import { GIFTS_KIND, giftLine } from './engine/gifts.ts'
 import { WINDOW_KIND, windowLine } from './engine/window.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
@@ -86,6 +87,7 @@ let clockClicks = 0
 let tvFlips = 0
 // Books pulled off Hana's shelf this visit (twenty and she makes you tidy up).
 let bookPulls = 0
+let giftShakes = 0
 // Looks out the window this visit (the twelfth is a knock too many).
 let windowLooks = 0
 const skyOverride = parseTimeQuery()
@@ -161,6 +163,12 @@ const viewer = createViewer({
       bookPulls += 1
       sound.play('tap', { pitch: bookPulls === 20 ? -5 : bookPulls % 3 === 0 ? 8 : 1 })
       hud.toast(bookshelfLine(bookPulls))
+      return
+    }
+    if (pick?.item === GIFTS_KIND && pick.botId === HANA_ID) {
+      giftShakes += 1
+      sound.play('tap', { pitch: giftShakes === 15 ? -5 : giftShakes % 4 === 0 ? 9 : 2 + (giftShakes % 3) })
+      hud.toast(giftLine(giftShakes))
       return
     }
     if (pick?.item === TV_KIND) {

@@ -93,6 +93,7 @@ textarea {
 #stage.is-tv,
 #stage.is-window,
 #stage.is-bookshelf,
+#stage.is-gifts,
 #stage.is-overlord {
   cursor: pointer;
 }
