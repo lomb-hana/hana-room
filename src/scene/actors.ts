@@ -4,8 +4,7 @@
 //   live.awaiting           ──▶ wait:  front of the room, waving, "?"
 //   live.running + a tool   ──▶ work:  hop between work spots, the tool picks the spot
 //   live.running            ──▶ think: pace with a thought bubble
-//   active a moment ago     ──▶ idle:  potter about, then yawn and go to bed
-//   otherwise               ──▶ sleep: in bed, breathing, Zzz
+//   otherwise               ──▶ idle:  wander the room and do little things at the furniture
 //
 // Easing: each hop moves with ease-in-out (a jump, not a glide), squashes on take-off
 // and landing, stretches in the air, and a damped spring wobbles the body on arrival.
@@ -19,8 +18,6 @@ import type { Presence } from '../state.ts'
 
 export type Mood = 'sleep' | 'idle' | 'think' | 'work' | 'wait'
 
-// After a run ends the bot stays up this long before it goes to bed.
-const AWAKE_AFTER_MS = 90_000
 const HOP_TILES = 0.42
 const SPEED = { work: 2.6, think: 1.4, idle: 1.1, wait: 2.8, sleep: 1.7 }
 const HOP_PX = { work: 12, think: 6, idle: 5, wait: 12, sleep: 8 }
@@ -54,6 +51,8 @@ export type Actor = {
   walkPhase: number | null
   emote: { mark: Mark; until: number } | null
   tool: string | null
+  // Index of the last idle spot, so she doesn't pick the same one twice in a row.
+  lastIdle: number
   // A record is playing: walk to the rug and dance until it stops.
   dancing: boolean
   // Rave show: a slightly harder bounce. Always reset when the music stops.
@@ -82,6 +81,7 @@ export function createActor({ plan, live, now }: { plan: RoomPlan; live: Presenc
     walkPhase: null,
     emote: null,
     tool: live.activity?.tool ?? null,
+    lastIdle: -1,
     dancing: false,
     danceHard: false,
     R,
@@ -91,9 +91,10 @@ export function createActor({ plan, live, now }: { plan: RoomPlan; live: Presenc
 export function moodOf({ live, now, prev }: { live: Presence; now: number; prev: Mood | null }): Mood {
   if (live.awaiting) return 'wait'
   if (live.running) return live.activity?.kind === 'tool' ? 'work' : 'think'
-  const recent = live.lastActivityAt !== null && now - live.lastActivityAt < AWAKE_AFTER_MS
-  if (recent || prev === 'work' || prev === 'think') return 'idle'
-  return 'sleep'
+  // Not working: she stays up and hangs around instead of going to bed.
+  void now
+  void prev
+  return 'idle'
 }
 
 // Which kind of spot a tool sends the bot to.
@@ -202,8 +203,13 @@ function plan(a: Actor, now: number): Task {
   if (a.mood === 'sleep') return walkTo(a, a.plan.bed, { kind: 'bed' })
   if (a.mood === 'wait') return walkTo(a, { i: 5.2, j: 4.6, face: 'se', act: 'think' }, { kind: 'do', spot: { i: 5.2, j: 4.6, face: 'se', act: 'think' }, until: now + 6000 })
   if (a.mood === 'idle') {
-    const spot = a.R() < 0.45 ? pk(a.R, a.plan.work) : wanderSpot(a)
-    return walkTo(a, spot, { kind: 'do', spot: { ...spot, act: 'think' }, until: now + 2500 + a.R() * 4000 })
+    const spots = a.plan.idle.length ? a.plan.idle : a.plan.work
+    let n = Math.floor(a.R() * spots.length)
+    if (spots.length > 1 && n === a.lastIdle) n = (n + 1 + Math.floor(a.R() * (spots.length - 1))) % spots.length
+    a.lastIdle = n
+    const spot = spots[n]
+    // A natural pause at each spot, 4 to 9 seconds.
+    return walkTo(a, spot, { kind: 'do', spot, until: now + 4000 + a.R() * 5000 })
   }
   const wanted = a.mood === 'work' ? actFor(a.tool) : null
   const away = (spots: Spot[]) => spots.filter((spot) => Math.hypot(spot.i - a.i, spot.j - a.j) > 0.6)
@@ -312,6 +318,8 @@ export function step(a: Actor, dt: number, now: number) {
       a.landed = now
       a.task = task.then
       if (task.then.kind === 'do') a.face = task.then.spot.face
+      // Idle pauses are counted from arriving, so a long walk never eats the pause.
+      if (task.then.kind === 'do' && a.mood === 'idle' && !a.dancing) task.then.until = now + 4000 + a.R() * 5000
     }
     return
   }
@@ -348,7 +356,7 @@ export function step(a: Actor, dt: number, now: number) {
       }
       return
     }
-    if (a.mood === 'idle' && a.R() < dt * 0.4) {
+    if (a.mood === 'idle' && task.spot.act === 'think' && a.R() < dt * 0.4) {
       a.face = a.face === 'se' ? 'sw' : 'se'
       kick(a, -0.25)
     }
@@ -420,7 +428,33 @@ export function poseOf(a: Actor, t: number, now: number): Pose {
     pose.mark = '?'
     pose.lift += Math.abs(Math.sin(t * 5)) * 6
   } else if (a.mood === 'think') pose.mark = 'dots'
-  else if (a.mood === 'idle' && a.task.kind === 'do') {
+  else if (a.mood === 'idle' && a.task.kind === 'do' && doing && doing !== 'think') {
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (doing === 'bob') {
+      // By the record player: head bob and a hum.
+      pose.eyes = 'happy'
+      pose.mark = Math.sin(t * 1.1 + a.i) > 0.2 ? 'note' : null
+      if (!reduced) {
+        pose.lift += Math.abs(Math.sin(t * 3.6)) * 3
+        pose.lean += Math.sin(t * 3.6) * 0.07
+      }
+    } else if (doing === 'stretch') {
+      // A slow stretch: rise up, lean back a little, settle.
+      pose.eyes = 'happy'
+      if (!reduced) {
+        const u = Math.max(0, Math.sin(t * 0.9))
+        pose.sy *= 1 + u * 0.07
+        pose.sx *= 1 - u * 0.03
+        pose.lean += Math.sin(t * 0.45) * 0.06
+      }
+    } else {
+      // Looking at something: a small lean in, now and then a thought.
+      pose.eyes = Math.sin(t * 0.6 + a.j) > 0.8 ? 'happy' : 'open'
+      pose.mark = Math.sin(t * 0.5 + a.i) > 0.75 ? 'dots' : null
+      if (!reduced) pose.lean += 0.04 + Math.sin(t * 1.2) * 0.025
+      pose.lift += reduced ? 0 : Math.sin(t * 2.15) * 1.2
+    }
+  } else if (a.mood === 'idle' && a.task.kind === 'do') {
     // Pottering: look about, sometimes hum. A soft float/bob, like a little cloud.
     pose.mark = Math.sin(t * 0.7 + a.i) > 0.6 ? 'note' : null
     pose.eyes = Math.sin(t * 0.5 + a.j) > 0.85 ? 'happy' : 'open'

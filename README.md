@@ -4,7 +4,7 @@ A small page that shows Hana, a soft pink cloud, in a cozy isometric room, with 
 
 The room, art, engine, and interactions are based on [grokhouse](https://github.com/remorses/grokhouse) (MIT). See LICENSE, LICENSE.grokhouse, and THIRD_PARTY_NOTICES. This project does not use grokhouse's sign-in, Grok Bot API, Cursor tokens, or Worker. Status comes from `GET /api/status`. Chat is `POST /api/chat` and `POST /api/reply`.
 
-If a status is more than 30 minutes old, she appears napping.
+When she is not working (idle, free-time, or a status more than 30 minutes old), she is idle: she wanders the room and does little things at the furniture, and the status reads "just hanging around".
 
 ## Run it locally
 

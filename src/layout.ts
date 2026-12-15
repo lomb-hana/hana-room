@@ -16,7 +16,12 @@ import { OVERLORD_KIND } from './engine/overlord.ts'
 import type { At, Face, Item, Room } from './types.ts'
 import type { BotSnapshot } from './protocol.ts'
 
-export type Act = 'type' | 'browse' | 'read' | 'phone' | 'plug' | 'sip' | 'film' | 'think' | 'dance'
+export type Act =
+  | 'type' | 'browse' | 'read' | 'phone' | 'plug' | 'sip' | 'film' | 'think' | 'dance'
+  // Idle bits: what Hana does while she hangs around with nothing to work on.
+  | 'look'
+  | 'bob'
+  | 'stretch'
 export type Spot = { i: number; j: number; face: Face; act: Act; z?: number }
 export type Theme = 'lobby' | 'shop' | 'lab' | 'calls' | 'studio' | 'library' | 'dev' | 'den'
 
@@ -29,6 +34,8 @@ export type RoomPlan = {
   work: Spot[]
   // Center of the rug: where Hana dances when a record is playing.
   dance: Spot
+  // Places she wanders to when idle, each with the little thing she does there.
+  idle: Spot[]
   // Tiles nothing stands on: where a bot may walk.
   free: boolean[][]
 }
@@ -330,6 +337,20 @@ export function planRoom({ snapshot, at, kinds }: { snapshot: BotSnapshot; at: [
     bed: { i: 7.15, j: 6.55, face: 'se', act: 'think', z: 0.2 },
     work: def.work,
     dance: { i: 4.1, j: 3.5, face: 'se', act: 'dance' },
+    idle: denRug
+      ? [
+          { i: 6.3, j: 1.4, face: 'ne', act: 'look' }, // corkboard
+          { i: 7.05, j: 1.4, face: 'ne', act: 'look' }, // guestbook table
+          { i: 1.3, j: 7.4, face: 'nw', act: 'look' }, // window
+          { i: 3.7, j: 1.3, face: 'ne', act: 'bob' }, // record player
+          { i: 4.45, j: 1.3, face: 'ne', act: 'look' }, // photo album
+          { i: 1.32, j: 1.5, face: 'ne', act: 'look' }, // desk and PC
+          { i: 1.3, j: 4.1, face: 'nw', act: 'look' }, // bookshelf
+          { i: 5.3, j: 6.6, face: 'sw', act: 'look' }, // retro TV, past the armchair
+          { i: 4.1, j: 3.5, face: 'se', act: 'stretch' }, // rug
+          { i: 2.6, j: 5.4, face: 'sw', act: 'stretch' }, // open floor
+        ]
+      : def.work.map((spot) => ({ ...spot, act: 'look' as Act })),
     free,
   }
 }

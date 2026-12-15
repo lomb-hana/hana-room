@@ -85,15 +85,19 @@ function inFuture(at: number, now = Date.now()) {
   return `in ${Math.round(s / 86400)}d`
 }
 
-const MOOD_LABEL: Record<Mood, string> = { sleep: 'sleeping', idle: 'just finished', think: 'thinking', work: 'working', wait: 'needs you' }
+const MOOD_LABEL: Record<Mood, string> = { sleep: 'just hanging around', idle: 'just finished', think: 'thinking', work: 'working', wait: 'needs you' }
 
 export function statusOf(mood: Mood | null, live: Presence | undefined) {
   if (!mood || !live) return { label: '', detail: '' }
   if (mood === 'work' && live.activity?.detail) return { label: live.activity.detail, detail: live.activity.detail }
   if (mood === 'work' && live.activity?.tool) return { label: tidyTool(live.activity.tool), detail: live.activity.detail ?? '' }
   if (mood === 'wait') return { label: 'waiting', detail: live.activity?.detail ?? '' }
-  if (mood === 'idle') return { label: 'on a break', detail: live.activity?.detail ?? '' }
-  if (mood === 'sleep') return { label: 'napping', detail: live.activity?.detail ?? '' }
+  if (mood === 'idle') {
+    // Idle status text is just the word itself, so don't repeat it after the label.
+    const detail = live.activity?.detail ?? ''
+    return { label: 'just hanging around', detail: /^(idle|napping|sleeping)\.?$/i.test(detail.trim()) ? '' : detail }
+  }
+  if (mood === 'sleep') return { label: 'just hanging around', detail: live.activity?.detail ?? '' }
   return { label: MOOD_LABEL[mood], detail: live.activity?.detail ?? '' }
 }
 

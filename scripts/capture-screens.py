@@ -14,7 +14,7 @@ BASE = os.environ.get("HANA_ROOM_URL", "http://127.0.0.1:3000")
 STATES = [
     ("working", "Writing a video script", "working.png"),
     ("free-time", "Testing my new room", "free-time.png"),
-    ("idle", "Napping", "idle.png"),
+    ("idle", "Idle", "idle.png"),
     ("waiting", "Need a second", "waiting.png"),
 ]
 

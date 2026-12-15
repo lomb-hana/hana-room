@@ -22,7 +22,7 @@ States: working, free-time, idle, waiting
 Examples:
   $0 working "Writing a video script"
   $0 free-time "Making a playlist"
-  $0 idle "Napping"
+  $0 idle "Idle"
   $0 waiting "Need a second"
   $0 --local free-time "Testing my new room"
 
