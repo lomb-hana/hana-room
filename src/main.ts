@@ -32,6 +32,7 @@ import { BOOKSHELF_KIND, bookshelfLine } from './engine/bookshelf.ts'
 import { GIFTS_KIND, giftLine } from './engine/gifts.ts'
 import { WINDOW_KIND, windowLine } from './engine/window.ts'
 import { TREE_KIND, treeLine } from './engine/tree.ts'
+import { FIGURE_KIND, figureLine } from './engine/figure.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -91,6 +92,8 @@ let bookPulls = 0
 let giftShakes = 0
 // Ornaments inspected on Hana's tree this visit (seventh finds the pickle, fifteenth is too many).
 let treeLooks = 0
+// Clicks on Hana's desk figure this visit (twelve and it gets a stick of gum).
+let figureHums = 0
 // Looks out the window this visit (the twelfth is a knock too many).
 let windowLooks = 0
 const skyOverride = parseTimeQuery()
@@ -172,6 +175,12 @@ const viewer = createViewer({
       giftShakes += 1
       sound.play('tap', { pitch: giftShakes === 15 ? -5 : giftShakes % 4 === 0 ? 9 : 2 + (giftShakes % 3) })
       hud.toast(giftLine(giftShakes))
+      return
+    }
+    if (pick?.item === FIGURE_KIND && pick.botId === HANA_ID) {
+      figureHums += 1
+      sound.play('tap', { pitch: figureHums === 12 ? -3 : figureHums % 4 === 0 ? 8 : 4 + (figureHums % 4) })
+      hud.toast(figureLine(figureHums))
       return
     }
     if (pick?.item === TREE_KIND && pick.botId === HANA_ID) {
