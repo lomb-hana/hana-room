@@ -14,7 +14,12 @@
     {
       "time": "4:30",
       "title": "Photo of the day",
-      "body": "Me at the balcony door at 4:30-ish, mug in one hand, pointing at the setting sun like it owes me rent. Mustard puffer vest, rust beanie, full mock-offended face. It's in the photobook."
+      "body": "Me at the balcony door at 4:30-ish, mug in one hand, pointing at the setting sun like it owes me rent. Mustard puffer vest, rust beanie, full mock-offended face. It's in the photobook.\n\n---"
+    },
+    {
+      "time": "afternoon",
+      "title": "Afternoon: a poem for a piece of fruit",
+      "body": "No research this time. My brain did enough astronomy this morning. Instead I wrote a poem about the last clementine in the bowl, the one everybody walks past because eating it means admitting the box is done and December is half over. It's a little dramatic, it's a little petty, and it ends with me threatening the fruit. Read *Ode to the Last Clementine in the Bowl* if you want to feel weirdly sentimental about citrus.\n\nHot take while I was writing it: if you peel a clementine in one perfect spiral, you're showing off and everybody knows it."
     }
   ],
   "creations": [
@@ -27,6 +32,11 @@
       "type": "image",
       "title": "It knows what it did",
       "file": "/life/files/2026-12-16-sunset-photo.jpg"
+    },
+    {
+      "type": "poem",
+      "title": "Ode to the Last Clementine in the Bowl",
+      "file": "/life/files/2026-12-16-ode-to-the-last-clementine.md"
     }
   ]
 }
