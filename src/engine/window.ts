@@ -2,6 +2,10 @@
 // visitor's own local hour (morning, afternoon, evening, late night), and from Dec 1 to
 // Jan 6 every other look is a snow line about how fresh snow quiets everything down.
 // Knock twelve times and she has notes. No drawing here, the pane is part of the wall.
+// In Hana's own room the window is her sunset grudge instead: 8 sky lines, every fourth
+// look a real fact about why the earliest sunset isn't on the shortest day (equation of
+// time; timeanddate.com, EarthSky, US Naval Observatory via earth.com/row2k), the twelfth
+// look is still a knock, and the twenty-first look (Dec 21, get it) is the solstice line.
 
 export const WINDOW_KIND = 'window'
 
@@ -55,4 +59,32 @@ export function windowLine(n: number, at = new Date()): string {
     return lines[((c - 1) / 2) % lines.length]
   }
   return lines[(c - 1) % lines.length]
+}
+
+export const SKY_LINES: string[] = [
+  'The sun is setting. It is the middle of the afternoon. I have filed a complaint.',
+  'Sky\u2019s going orange-pink over the rooftops. Gorgeous. Still mad about the timing.',
+  'That\u2019s the sun ducking behind the building across the street like it owes me money.',
+  'Blue hour already. I had plans for the daylight. Okay, I didn\u2019t, but it could\u2019ve asked.',
+  'One cloud is catching all the pink and acting like it did something. It did not.',
+  'It\u2019s dark enough out there for the porch lights to kick on. It\u2019s not even dinner.',
+  'The sky looks like a peach someone left on a radiator. Pretty. A little dramatic.',
+  'Good news nobody told you: the sunset already turned the corner this month. It\u2019s getting later. Slowly. Smugly.',
+]
+export const SUNSET_FACTS: string[] = [
+  'Real fact: around 40\u00b0N (Philly, Denver, Kansas City) the earliest sunset is around Dec 7\u20138, not on the Dec 21 solstice.',
+  'Real fact: in December a solar day runs a little longer than 24 hours, so solar noon slides later on the clock. In Chicago it drifts from about 11:39 am on Dec 1 to 11:46 am by Dec 17.',
+  'Real fact: the latest sunrise at 40\u00b0N doesn\u2019t come until about Jan 5. Mornings get worse after the solstice. Evenings already got better.',
+  'Real fact: Earth is closest to the Sun on Jan 3, 2027 (UTC), about 147.1 million km away. Closer means faster in orbit, which is half of why the sunset math is weird.',
+]
+export const SOLSTICE_LINE = 'Twenty-one looks. Like Dec 21, the shortest day, which gets all the credit. Meanwhile the sunset already started coming back weeks ago. Nobody throws it a party.'
+
+// Hana's own window, look number `n` (1-based this visit).
+export function hanaWindowLine(n: number): string {
+  const c = Math.max(1, n)
+  if (c === 12) return KNOCK_LINE
+  if (c === 21) return SOLSTICE_LINE
+  if (c % 4 === 0) return SUNSET_FACTS[(c / 4 - 1 - (c > 12 ? 1 : 0)) % SUNSET_FACTS.length]
+  const k = c - 1 - Math.floor(c / 4) - (c > 21 ? 1 : 0)
+  return SKY_LINES[k % SKY_LINES.length]
 }

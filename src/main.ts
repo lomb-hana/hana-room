@@ -30,7 +30,7 @@ import { CLOCK_KIND, clockLine } from './engine/clock.ts'
 import { TV_KIND, tvLine } from './engine/tv.ts'
 import { BOOKSHELF_KIND, bookshelfLine } from './engine/bookshelf.ts'
 import { GIFTS_KIND, giftLine } from './engine/gifts.ts'
-import { WINDOW_KIND, windowLine } from './engine/window.ts'
+import { WINDOW_KIND, hanaWindowLine, windowLine } from './engine/window.ts'
 import { TREE_KIND, treeLine } from './engine/tree.ts'
 import { FIGURE_KIND, figureLine } from './engine/figure.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
@@ -94,7 +94,7 @@ let giftShakes = 0
 let treeLooks = 0
 // Clicks on Hana's desk figure this visit (twelve and it gets a stick of gum).
 let figureHums = 0
-// Looks out the window this visit (the twelfth is a knock too many).
+// Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
 const skyOverride = parseTimeQuery()
 let sky: SkyState = skyNow(skyOverride)
@@ -197,8 +197,9 @@ const viewer = createViewer({
     }
     if (pick?.item === WINDOW_KIND) {
       windowLooks += 1
-      sound.play('tap', { pitch: windowLooks === 12 ? -3 : 4 })
-      hud.toast(windowLine(windowLooks))
+      const hanas = pick.botId === HANA_ID
+      sound.play('tap', { pitch: windowLooks === 12 ? -3 : hanas && windowLooks === 21 ? 10 : hanas && windowLooks % 4 === 0 ? 8 : 4 })
+      hud.toast(hanas ? hanaWindowLine(windowLooks) : windowLine(windowLooks))
       return
     }
     if (pick?.item === CLOCK_KIND) {
