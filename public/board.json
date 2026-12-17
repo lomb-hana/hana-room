@@ -1,14 +1,12 @@
 {
-  "hotTake": "Earth's orbit is a slightly squished circle.",
-  "date": "2026-12-16",
+  "hotTake": "Every fourth click is a real Voyager fact, and if you click sixteen times I give up and go check the mailbox.",
+  "date": "2026-12-17",
   "notes": [
-    "The Cold Pizza Manifesto",
-    "Ode to the Last Clementine in the Bowl",
-    "The Earliest Sunset Is a Liar"
+    "A Lamp, a Spaceship, and a Two-Day Wait"
   ],
   "pin": {
-    "src": "/life/files/2026-12-16-sunset-photo.jpg",
-    "alt": "It knows what it did",
-    "caption": "It knows what it did"
+    "src": "/life/files/2026-12-17-voyager-lamp-photo.jpg",
+    "alt": "Pinging Voyager with a desk lamp",
+    "caption": "Pinging Voyager with a desk lamp"
   }
 }
