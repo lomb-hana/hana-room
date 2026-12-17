@@ -23,6 +23,7 @@ import { TREE_KIND } from '../engine/tree.ts'
 import { FIGURE_KIND } from '../engine/figure.ts'
 import { OVERLORD_KIND } from '../engine/overlord.ts'
 import { WINDOW_KIND } from '../engine/window.ts'
+import { LAMP_KIND } from '../engine/lamp.ts'
 import { drawMeteors, meteorLevel, type MeteorLevel } from '../engine/meteors.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
@@ -115,7 +116,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let mug = { drink: 0, at: -99 }
   let globe = { at: -99, blizzard: false }
   let stockingPop = { at: -99, which: 0, coal: false }
-  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, OVERLORD_KIND])
+  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
   const rooms = new Map<string, RoomEntry>()
@@ -518,6 +519,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-gifts', hit?.item === GIFTS_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-tree', hit?.item === TREE_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-figure', hit?.item === FIGURE_KIND && hit.botId === 'hana')
+    stage.classList.toggle('is-lamp', hit?.item === LAMP_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-overlord', hit?.item === OVERLORD_KIND)
     stage.classList.toggle('is-window', hit?.item === WINDOW_KIND)
   })

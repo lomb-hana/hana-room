@@ -33,6 +33,7 @@ import { GIFTS_KIND, giftLine } from './engine/gifts.ts'
 import { WINDOW_KIND, hanaWindowLine, windowLine } from './engine/window.ts'
 import { TREE_KIND, treeLine } from './engine/tree.ts'
 import { FIGURE_KIND, figureLine } from './engine/figure.ts'
+import { LAMP_KIND, lampLine } from './engine/lamp.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -94,6 +95,9 @@ let giftShakes = 0
 let treeLooks = 0
 // Clicks on Hana's desk figure this visit (twelve and it gets a stick of gum).
 let figureHums = 0
+// Blinks of Hana's desk lamp at Voyager 1 this visit, and when the first ping went out.
+let lampBlinks = 0
+let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
 const skyOverride = parseTimeQuery()
@@ -181,6 +185,13 @@ const viewer = createViewer({
       figureHums += 1
       sound.play('tap', { pitch: figureHums === 12 ? -3 : figureHums % 4 === 0 ? 8 : 4 + (figureHums % 4) })
       hud.toast(figureLine(figureHums))
+      return
+    }
+    if (pick?.item === LAMP_KIND && pick.botId === HANA_ID) {
+      lampBlinks += 1
+      if (lampBlinks === 1) lampSentAt = Date.now()
+      sound.play('tap', { pitch: lampBlinks === 16 ? -4 : lampBlinks % 4 === 0 ? 9 : 6 + (lampBlinks % 3) })
+      hud.toast(lampLine(lampBlinks, lampSentAt))
       return
     }
     if (pick?.item === TREE_KIND && pick.botId === HANA_ID) {
