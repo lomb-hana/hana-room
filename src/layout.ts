@@ -254,6 +254,8 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   { kind: 'garland', at: { i: 0.5, j: 0, z: 2.0, face: 'ne' } },
                   { kind: 'mittens', at: { i: 4.0, j: 0, z: 1.55, face: 'ne' } },
                   { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
+                  // Noodle's octopus tank on top of the bookshelf; click it (see engine/octo.ts).
+                  on('octo-tank', { i: 0.08, j: 4.25, z: 2.6, face: 'nw' }),
       { kind: 'dresser', at: { i: 3.2, j: 0, face: 'ne' } },
       on('record-player', { i: 3.4, j: 0.05, z: 1, face: 'ne' }),
       // Hana's photo album, lying on the dresser next to the records.

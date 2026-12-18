@@ -97,6 +97,7 @@ textarea {
 #stage.is-tree,
 #stage.is-figure,
 #stage.is-lamp,
+#stage.is-octo,
 #stage.is-overlord {
   cursor: pointer;
 }

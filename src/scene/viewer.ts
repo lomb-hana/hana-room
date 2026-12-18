@@ -13,6 +13,7 @@ import { RECORD_KIND, drawPlayingRecord } from '../engine/turntable.ts'
 import { MUG_KIND, drawMug } from '../engine/mug.ts'
 import { ADVENT_KIND, adventDay, drawAdvent } from '../engine/advent.ts'
 import { GLOBE_KIND, drawGlobe } from '../engine/globe.ts'
+import { OCTO_KIND, drawOcto } from '../engine/octo.ts'
 import { STOCKING_KIND, drawStockingPop } from '../engine/stockings.ts'
 import { CACTUS_KIND } from '../engine/cactus.ts'
 import { CLOCK_KIND } from '../engine/clock.ts'
@@ -115,8 +116,9 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let board: BoardData | null = null
   let mug = { drink: 0, at: -99 }
   let globe = { at: -99, blizzard: false }
+  let octo = { at: -99, spook: false }
   let stockingPop = { at: -99, which: 0, coal: false }
-  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND])
+  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
   const rooms = new Map<string, RoomEntry>()
@@ -349,6 +351,12 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
           drawMug(mkHand(ctx, { seed: 6, fine: true }), th.it!, kinds[th.it!.kind], t, mug.drink, t - mug.at, prefersReducedMotion())
           ctx.restore()
         }
+        if (th.it!.kind === OCTO_KIND) {
+          ctx.save()
+          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+          drawOcto(mkHand(ctx, { seed: 13, fine: true }), th.it!, kinds[th.it!.kind], t, t - octo.at, octo.spook, prefersReducedMotion())
+          ctx.restore()
+        }
         if (th.it!.kind === GLOBE_KIND) {
           ctx.save()
           ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
@@ -511,6 +519,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-mug', hit?.item === MUG_KIND)
     stage.classList.toggle('is-advent', hit?.item === ADVENT_KIND)
     stage.classList.toggle('is-globe', hit?.item === GLOBE_KIND)
+    stage.classList.toggle('is-octo', hit?.item === OCTO_KIND)
     stage.classList.toggle('is-stocking', hit?.item === STOCKING_KIND)
     stage.classList.toggle('is-cactus', hit?.item === CACTUS_KIND)
     stage.classList.toggle('is-clock', hit?.item === CLOCK_KIND)
@@ -672,6 +681,10 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     // A refill: the mug shows drink `drink` (index into DRINKS) with a little ripple.
     setMugDrink(drink: number) {
       mug = { drink, at: clock }
+    },
+    // A click on the octopus tank: Noodle flickers (spook: the nightmare click).
+    pokeOcto(spook = false) {
+      octo = { at: clock, spook }
     },
     // A shake of the snow globe; `blizzard` piles on extra flakes.
     shakeGlobe(blizzard = false) {

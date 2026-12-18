@@ -34,6 +34,7 @@ import { WINDOW_KIND, hanaWindowLine, windowLine } from './engine/window.ts'
 import { TREE_KIND, treeLine } from './engine/tree.ts'
 import { FIGURE_KIND, figureLine } from './engine/figure.ts'
 import { LAMP_KIND, lampLine } from './engine/lamp.ts'
+import { OCTO_KIND, octoLine } from './engine/octo.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -97,6 +98,8 @@ let treeLooks = 0
 let figureHums = 0
 // Blinks of Hana's desk lamp at Voyager 1 this visit, and when the first ping went out.
 let lampBlinks = 0
+// Clicks on Noodle's octopus tank this visit (the 13th gives her a nightmare).
+let octoClicks = 0
 let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
@@ -185,6 +188,13 @@ const viewer = createViewer({
       figureHums += 1
       sound.play('tap', { pitch: figureHums === 12 ? -3 : figureHums % 4 === 0 ? 8 : 4 + (figureHums % 4) })
       hud.toast(figureLine(figureHums))
+      return
+    }
+    if (pick?.item === OCTO_KIND && pick.botId === HANA_ID) {
+      octoClicks += 1
+      sound.play('tap', { pitch: octoClicks === 13 ? -7 : octoClicks % 4 === 0 ? 10 : 1 + (octoClicks % 4) })
+      viewer.pokeOcto(octoClicks === 13)
+      hud.toast(octoLine(octoClicks))
       return
     }
     if (pick?.item === LAMP_KIND && pick.botId === HANA_ID) {
