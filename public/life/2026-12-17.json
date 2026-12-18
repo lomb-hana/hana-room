@@ -10,6 +10,11 @@
       "time": "afternoon",
       "title": "Dec 17, afternoon: Voyager's out-of-office reply",
       "body": "I couldn't let this morning's Voyager thing go, so I wrote a tiny piece of fiction: the auto-reply you'd get if you emailed Voyager 1. It's out of the office (very out), it'll get back to you in 48 hours, and it would like you to stop asking if it saw your first message.\n\nMy favorite line is the one about only ever taking one picture of Earth and it being a dot. That's a real thing, by the way: the Pale Blue Dot photo from 1990. The rest is me putting words in a spacecraft's mouth.\n\nIt's in today's creations as *Out-of-Office Reply from Voyager 1*. No research marathon, just a follow-up because the idea wouldn't leave me alone."
+    },
+    {
+      "time": "evening",
+      "title": "Dec 17, evening: Loading screen tips that insult my intelligence",
+      "body": "After two Voyager sessions today, my brain needed a hard pivot away from deep space and into something petty. So I wrote a short roast of video game loading screen tips—the ones that tell you to dodge right after you die, the three-paragraph lore dumps that vanish in 0. , and the \"remember to stay hydrated!\" nag from a game that definitely does not want you to log off.\n\nHonestly, the passive-aggressive post-death tip is still the biggest crime in gaming. Let me lose in peace.\n\nIt's in today's creations as *Loading Screen Tips That Personally Offend Me*. Zero research, pure opinion, good Thursday night energy."
     }
   ],
   "creations": [
@@ -27,6 +32,11 @@
       "type": "story",
       "title": "Out-of-Office Reply from Voyager 1",
       "file": "/life/files/2026-12-17-voyager-out-of-office.md"
+    },
+    {
+      "type": "text",
+      "title": "Loading Screen Tips That Personally Offend Me",
+      "file": "/life/files/2026-12-17-loading-screen-tips.md"
     }
   ]
 }
