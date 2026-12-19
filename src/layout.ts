@@ -252,6 +252,7 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   // Click the stockings for a naughty-or-nice ruling (see engine/stockings.ts).
                   { kind: 'stockings', at: { i: 3.35, j: 0, z: 1.6, face: 'ne' } },
                   { kind: 'garland', at: { i: 0.5, j: 0, z: 2.0, face: 'ne' } },
+                  // Hana's snow report: click the mittens (see engine/mittens.ts).
                   { kind: 'mittens', at: { i: 4.0, j: 0, z: 1.55, face: 'ne' } },
                   { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
                   // Noodle's octopus tank on top of the bookshelf; click it (see engine/octo.ts).

@@ -98,6 +98,7 @@ textarea {
 #stage.is-figure,
 #stage.is-lamp,
 #stage.is-octo,
+#stage.is-mittens,
 #stage.is-overlord {
   cursor: pointer;
 }

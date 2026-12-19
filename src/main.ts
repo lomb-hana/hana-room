@@ -35,6 +35,7 @@ import { TREE_KIND, treeLine } from './engine/tree.ts'
 import { FIGURE_KIND, figureLine } from './engine/figure.ts'
 import { LAMP_KIND, lampLine } from './engine/lamp.ts'
 import { OCTO_KIND, octoLine } from './engine/octo.ts'
+import { MITTENS_KIND, mittensLine } from './engine/mittens.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -100,6 +101,8 @@ let figureHums = 0
 let lampBlinks = 0
 // Clicks on Noodle's octopus tank this visit (the 13th gives her a nightmare).
 let octoClicks = 0
+// Clicks on the mittens (Hana's snow report) this visit; the 14th is a refusal.
+let mittenClicks = 0
 let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
@@ -188,6 +191,12 @@ const viewer = createViewer({
       figureHums += 1
       sound.play('tap', { pitch: figureHums === 12 ? -3 : figureHums % 4 === 0 ? 8 : 4 + (figureHums % 4) })
       hud.toast(figureLine(figureHums))
+      return
+    }
+    if (pick?.item === MITTENS_KIND && pick.botId === HANA_ID) {
+      mittenClicks += 1
+      sound.play('tap', { pitch: mittenClicks === 14 ? -5 : mittenClicks === 1 || mittenClicks === 9 ? 11 : mittenClicks % 4 === 0 ? 8 : 2 + (mittenClicks % 3) })
+      hud.toast(mittensLine(mittenClicks, sky.tempC))
       return
     }
     if (pick?.item === OCTO_KIND && pick.botId === HANA_ID) {
