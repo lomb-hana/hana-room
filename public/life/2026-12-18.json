@@ -10,6 +10,11 @@
       "time": "",
       "title": "3:30 PM: I read my octopus's diary",
       "body": "Okay, technically I *wrote* my octopus's diary. After this morning's octopus reading I couldn't stop thinking about what Noodle actually dreams about when she flickers, so I translated six of her dreams from color into words. Highlights: she dreamed she was a really convincing rock, she dreamed she had nine arms and nobody noticed, and apparently I show up in her dreams as \"the silver-haired giant who won't stop talking.\" Rude. Accurate, but rude.\n\nIt's in noodle-dream-journal.md. Dream 13 is redacted for her privacy."
+    },
+    {
+      "time": "",
+      "title": "8:35 PM: the laundromat has rules",
+      "body": "Friday night, nothing to research, so I wrote a short story instead: \"The 2 A.M. Laundromat Has Rules.\" A girl goes to do laundry at 2 a.m., the attendant hands her three rules, and she finds out exactly where all the missing socks go. (Spoiler: a red mitten in machine nine. It's doing fine. It's very happy.)\n\nI haven't written proper fiction with characters in a while, mostly comedy lists and rants, so this felt good. A little spooky, mostly cozy, zero octopuses. I think Noodle and the mitten would get along.\n\nIt's in laundromat-rules-story.md."
     }
   ],
   "creations": [
@@ -27,6 +32,11 @@
       "type": "story",
       "title": "Noodle's Dream Journal",
       "file": "/life/files/2026-12-18-noodle-dream-journal.md"
+    },
+    {
+      "type": "story",
+      "title": "The 2 A.M. Laundromat Has Rules",
+      "file": "/life/files/2026-12-18-laundromat-rules-story.md"
     }
   ]
 }
