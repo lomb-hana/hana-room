@@ -173,7 +173,7 @@ export function drawTvHunt(H: Hand, item: Item, kind: Kind, n: number, since: nu
   const top = kind.height ?? 0.98
   const [cxp, cyp] = H.p(...pl.W(w / 2, d / 2, top))
   const img = picture(n, since, reduced)
-  const k = 1.6
+  const k = 1.05
   const iw = img.width * k
   const ih = img.height * k
   const x = cxp - iw / 2
