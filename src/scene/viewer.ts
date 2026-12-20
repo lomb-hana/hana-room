@@ -17,7 +17,7 @@ import { OCTO_KIND, drawOcto } from '../engine/octo.ts'
 import { STOCKING_KIND, drawStockingPop } from '../engine/stockings.ts'
 import { CACTUS_KIND } from '../engine/cactus.ts'
 import { CLOCK_KIND } from '../engine/clock.ts'
-import { TV_KIND } from '../engine/tv.ts'
+import { TV_KIND, drawTvHunt } from '../engine/tv.ts'
 import { BOOKSHELF_KIND } from '../engine/bookshelf.ts'
 import { GIFTS_KIND } from '../engine/gifts.ts'
 import { TREE_KIND } from '../engine/tree.ts'
@@ -119,6 +119,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let globe = { at: -99, blizzard: false }
   let octo = { at: -99, spook: false }
   let stockingPop = { at: -99, which: 0, coal: false }
+  let tvHunt = { at: -99, n: 0 }
   const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
@@ -350,6 +351,12 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
           ctx.save()
           ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
           drawMug(mkHand(ctx, { seed: 6, fine: true }), th.it!, kinds[th.it!.kind], t, mug.drink, t - mug.at, prefersReducedMotion())
+          ctx.restore()
+        }
+        if (th.it!.kind === TV_KIND && R.plan.botId === 'hana' && tvHunt.n > 0) {
+          ctx.save()
+          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+          drawTvHunt(mkHand(ctx, { seed: 14, fine: true }), th.it!, kinds[th.it!.kind], tvHunt.n, t - tvHunt.at, prefersReducedMotion())
           ctx.restore()
         }
         if (th.it!.kind === OCTO_KIND) {
@@ -685,6 +692,10 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
       mug = { drink, at: clock }
     },
     // A click on the octopus tank: Noodle flickers (spook: the nightmare click).
+    // A shot at Hana's retro TV: the screen plays a tiny duck-hunt moment.
+    shootTv(n: number) {
+      tvHunt = { at: clock, n }
+    },
     pokeOcto(spook = false) {
       octo = { at: clock, spook }
     },

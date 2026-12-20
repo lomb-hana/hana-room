@@ -27,7 +27,7 @@ import { GLOBE_KIND, globeLine } from './engine/globe.ts'
 import { STOCKING_KIND, stockingVerdict } from './engine/stockings.ts'
 import { CACTUS_KIND, cactusLine } from './engine/cactus.ts'
 import { CLOCK_KIND, clockLine } from './engine/clock.ts'
-import { TV_KIND, tvLine } from './engine/tv.ts'
+import { TV_KIND, tvLine, huntLine } from './engine/tv.ts'
 import { BOOKSHELF_KIND, bookshelfLine } from './engine/bookshelf.ts'
 import { GIFTS_KIND, giftLine } from './engine/gifts.ts'
 import { WINDOW_KIND, hanaWindowLine, windowLine } from './engine/window.ts'
@@ -221,6 +221,12 @@ const viewer = createViewer({
     }
     if (pick?.item === TV_KIND) {
       tvFlips += 1
+      if (pick.botId === HANA_ID) {
+        sound.play('tap', { pitch: tvFlips === 12 ? -6 : tvFlips % 4 === 0 ? 9 : 5 + (tvFlips % 3) })
+        viewer.shootTv(tvFlips)
+        hud.toast(huntLine(tvFlips))
+        return
+      }
       sound.play('tap', { pitch: tvFlips === 15 ? -4 : 3 + (tvFlips % 5) })
       hud.toast(tvLine(tvFlips))
       return
