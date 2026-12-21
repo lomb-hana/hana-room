@@ -328,6 +328,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     }
 
     // Pass 2: room bases (floors, walls, rugs, wall-hung props) and live wall/window overlays.
+    let winIndex = 0 // counts windows across the whole house so each pane gets its own ambient seed
     for (const R of visible) {
       const base = baseOf(R)
       blit(base.cv, base.ratio, R.ox + R.b.x0, R.oy + R.b.y0)
@@ -337,11 +338,15 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
       for (const win of R.plan.room.windows || []) {
         if (R.plan.edges[win.side] !== 'wall') continue
         const pane = windowPane(rainH, win.side, win.pos, win.z ?? 1, win.w ?? 1.6, win.h ?? 1.2)
-        drawMeteors(rainH, pane, t, sky, prefersReducedMotion(), meteors)
-        drawRain(rainH, pane, t, sky, prefersReducedMotion())
-        drawParadeBalloon(rainH, pane, t, sky, prefersReducedMotion(), paradeWeek)
-        drawLeaves(rainH, pane, t, sky, prefersReducedMotion(), leafSeason)
-        drawFairyLights(rainH, pane, t, sky, prefersReducedMotion(), lightsSeason)
+        // One-off sky events only cross the primary window, so they don't clone across panes.
+        const primary = win.primary !== false
+        // Ambient effects get their own seed per window so they don't look copy-pasted.
+        const winSeed = winIndex++
+        if (primary) drawMeteors(rainH, pane, t, sky, prefersReducedMotion(), meteors)
+        drawRain(rainH, pane, t, sky, prefersReducedMotion(), winSeed)
+        if (primary) drawParadeBalloon(rainH, pane, t, sky, prefersReducedMotion(), paradeWeek)
+        drawLeaves(rainH, pane, t, sky, prefersReducedMotion(), leafSeason, winSeed)
+        drawFairyLights(rainH, pane, t, sky, prefersReducedMotion(), lightsSeason, winSeed)
         if (party > 0.01 && partyShow && partyChangesWindow(partyShow)) {
           drawPartyWindow(rainH, pane, Math.max(0, t - showT0), party, partyShow, prefersReducedMotion())
         }

@@ -59,7 +59,9 @@ export interface Room {
   d: number
   walls?: Walls
   floor?: Floor
-  windows?: { side: Side; pos: number; w?: number; h?: number; z?: number }[]
+  // primary: the one window that shows the sun or moon disc and one-off sky events (meteors, parade balloon).
+  // Unset counts as primary, so single-window rooms keep their old look.
+  windows?: { side: Side; pos: number; w?: number; h?: number; z?: number; primary?: boolean }[]
   outlets?: { side: Side; pos: number }[]
   bulb?: { side: Side; pos: number }
   door?: { side: Side; pos: number }

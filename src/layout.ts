@@ -433,7 +433,7 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     d: ROOM,
     walls: { ink: 'coral', tone: 0.14, style: 'plain', ink2: 'sun', tone2: 0.05 },
     floor: { style: 'planks', ink: 'coral', tone: 0.14, ink2: 'sun', tone2: 0.12 },
-    windows: [{ side: 'ne', pos: 7.0, w: 1.6, h: 1.2, z: 1.0 }],
+    windows: [{ side: 'ne', pos: 7.0, w: 1.6, h: 1.2, z: 1.0, primary: false }],
     bulb: { side: 'ne', pos: 5.2 },
   }
 
@@ -446,7 +446,7 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     d: ROOM,
     walls: { ink: 'sun', tone: 0.14, style: 'plain', ink2: 'teal', tone2: 0.04 },
     floor: { style: 'planks', ink: 'sun', tone: 0.22 },
-    windows: [{ side: 'nw', pos: 7.1, w: 1.6, h: 1.2, z: 1.0 }],
+    windows: [{ side: 'nw', pos: 7.1, w: 1.6, h: 1.2, z: 1.0, primary: false }],
     bulb: { side: 'nw', pos: 5.2 },
   }
 

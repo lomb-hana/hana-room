@@ -143,13 +143,16 @@ export function dimOf(period: Period, weather: SkyWeather): { fill: string; alph
   return null
 }
 
-export function drawSkyView(H: Hand, R: Rng, pane: Vec[], sky: SkyState) {
+// body: draw the sun/moon disc. Secondary windows pass false so the house has one sun and one moon.
+export function drawSkyView(H: Hand, R: Rng, pane: Vec[], sky: SkyState, body = true) {
   const wash = skyWash(sky.period)
   H.fill(pane, wash.ink, wash.tone)
   if (wash.ink2) H.tint(pane, wash.ink2, wash.tone2 ?? 0.2)
   const c = pane.reduce((a, p) => [a[0] + p[0] / pane.length, a[1] + p[1] / pane.length] as Vec, [0, 0] as Vec)
   H.clip(pane, () => {
-    if (sky.period === 'night') {
+    if (!body) {
+      // no disc here; sky, stars and clouds below still match the other windows
+    } else if (sky.period === 'night') {
       H.dot(c[0] + 10, c[1] - 8, 5.5, 'paper', 1, { knock: true })
       H.dot(c[0] + 12, c[1] - 8, 4.2, 'blue', 0.15, { knock: true })
       for (let n = 0; n < 9; n++) {
@@ -175,7 +178,7 @@ export function drawSkyView(H: Hand, R: Rng, pane: Vec[], sky: SkyState) {
   })
 }
 
-export function drawRain(H: Hand, pane: Vec[], t: number, sky: SkyState, reduced: boolean) {
+export function drawRain(H: Hand, pane: Vec[], t: number, sky: SkyState, reduced: boolean, winSeed = 0) {
   if (sky.weather !== 'rain' || sky.precip <= 0) return
   const ctx = H.ctx()
   const c = pane.reduce((a, p) => [a[0] + p[0] / pane.length, a[1] + p[1] / pane.length] as Vec, [0, 0] as Vec)
@@ -189,7 +192,7 @@ export function drawRain(H: Hand, pane: Vec[], t: number, sky: SkyState, reduced
   ctx.lineWidth = 0.9
   ctx.lineCap = 'round'
   for (let n = 0; n < drops; n++) {
-    const seed = n * 17.17
+    const seed = n * 17.17 + winSeed * 7.31
     const x = c[0] + ((seed * 13) % 44) - 22
     const span = 36
     const y0 = reduced ? c[1] - 14 + ((seed * 7) % span) : c[1] - 16 + ((t * 42 + seed * 9) % span)
@@ -221,7 +224,7 @@ export function isLeafSeason(at = new Date(), search = typeof location !== 'unde
 
 const LEAF_COLORS = ['rgba(214, 112, 46, A)', 'rgba(178, 64, 38, A)', 'rgba(222, 168, 52, A)', 'rgba(150, 92, 40, A)']
 
-export function drawLeaves(H: Hand, pane: Vec[], t: number, sky: SkyState, reduced: boolean, season: boolean) {
+export function drawLeaves(H: Hand, pane: Vec[], t: number, sky: SkyState, reduced: boolean, season: boolean, winSeed = 0) {
   if (!season) return
   const ctx = H.ctx()
   const c = pane.reduce((a, p) => [a[0] + p[0] / pane.length, a[1] + p[1] / pane.length] as Vec, [0, 0] as Vec)
@@ -234,7 +237,7 @@ export function drawLeaves(H: Hand, pane: Vec[], t: number, sky: SkyState, reduc
   ctx.clip()
   const n = reduced ? 3 : 5
   for (let k = 0; k < n; k++) {
-    const seed = k * 23.71 + 3.3
+    const seed = k * 23.71 + 3.3 + winSeed * 5.17
     const speed = (7 + (seed % 5)) * gust
     const span = 44
     const fall = reduced ? (seed * 11) % span : (t * speed + seed * 9) % span
@@ -373,7 +376,7 @@ export function isLightsSeason(at = new Date(), search = typeof location !== 'un
 
 const BULB_COLORS = ['255, 196, 92', '255, 120, 140', '140, 210, 255', '170, 235, 150', '255, 236, 170']
 
-export function drawFairyLights(H: Hand, pane: Vec[], t: number, sky: SkyState, reduced: boolean, on: boolean) {
+export function drawFairyLights(H: Hand, pane: Vec[], t: number, sky: SkyState, reduced: boolean, on: boolean, winSeed = 0) {
   if (!on || pane.length < 6) return
   const ctx = H.ctx()
   const c = pane.reduce((a, p) => [a[0] + p[0] / pane.length, a[1] + p[1] / pane.length] as Vec, [0, 0] as Vec)
@@ -405,8 +408,8 @@ export function drawFairyLights(H: Hand, pane: Vec[], t: number, sky: SkyState, 
     const p = pts[i]
     const bx = (p[0] + q[0]) / 2
     const by = (p[1] + q[1]) / 2 + 1.1
-    const col = BULB_COLORS[i % BULB_COLORS.length]
-    const tw = reduced ? 1 : 0.55 + 0.45 * Math.max(0, Math.sin(t * (1.4 + (i % 4) * 0.35) + i * 2.1))
+    const col = BULB_COLORS[(i + winSeed) % BULB_COLORS.length]
+    const tw = reduced ? 1 : 0.55 + 0.45 * Math.max(0, Math.sin(t * (1.4 + (i % 4) * 0.35) + i * 2.1 + winSeed * 1.9))
     const a = dim * tw
     if (dark) {
       const g = ctx.createRadialGradient(bx, by + 0.8, 0, bx, by + 0.8, 4.2)

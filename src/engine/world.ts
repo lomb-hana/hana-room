@@ -358,12 +358,12 @@ export function boxAt(
 }
 
 // ---------------- on the walls ----------------
-export function windowOn(H: Hand, R: Rng, side: Side, pos: number, z: number, w: number, h: number, sky?: SkyState) {
+export function windowOn(H: Hand, R: Rng, side: Side, pos: number, z: number, w: number, h: number, sky?: SkyState, body = true) {
   const frame = windowPane(H, side, pos, z - 0.04, w + 0.22, h + 0.12, 0.02)
   H.fill(frame, 'coral', 0.22)
   H.tint(frame, 'sun', 0.2)
   const P = windowPane(H, side, pos, z, w, h, 0.04)
-  drawSkyView(H, streamOf('window', side, pos), P, sky ?? { period: 'day', hour: 12, weather: 'clear', cloud: 0.1, precip: 0, tempC: null, sun: 1, updated: null })
+  drawSkyView(H, streamOf('window', side, pos), P, sky ?? { period: 'day', hour: 12, weather: 'clear', cloud: 0.1, precip: 0, tempC: null, sun: 1, updated: null }, body)
   // A single cream mullion up the middle of the rectangular body, not a hard cross.
   const midZ1 = z + h * 0.58
   H.line(R, [wallPt(H, side, pos, z, 0.05), wallPt(H, side, pos, midZ1, 0.05)], 'paper', 2.1, { amp: 0.08, tone: 0.95 })
@@ -381,12 +381,15 @@ export function windowOn(H: Hand, R: Rng, side: Side, pos: number, z: number, w:
   return P
 }
 // The sun through a window: a pale patch on the floor, thrown down-right.
-export function sunPatch(H: Hand, _R: Rng, _rm: Room, side: Side, pos: number, w: number, tone = 0.22) {
+export function sunPatch(H: Hand, _R: Rng, rm: Room, side: Side, pos: number, w: number, tone = 0.22) {
   if (tone <= 0.02) return null
+  // Keep the patch on the floor slab: a window near a corner used to throw it past the edge.
+  const ci = (v: number) => Math.min(Math.max(v, 0.15), rm.w - 0.15)
+  const cj = (v: number) => Math.min(Math.max(v, 0.15), rm.d - 0.15)
   const P =
     side === 'ne'
-      ? [H.p(pos - w / 2 + 0.3, 0.15, 0), H.p(pos + w / 2 + 0.3, 0.15, 0), H.p(pos + w / 2 + 1.6, 3.2, 0), H.p(pos - w / 2 + 1.6, 3.2, 0)]
-      : [H.p(0.15, pos - w / 2 + 0.2, 0), H.p(0.15, pos + w / 2 + 0.2, 0), H.p(3.4, pos + w / 2 + 1.2, 0), H.p(3.4, pos - w / 2 + 1.2, 0)]
+      ? [H.p(ci(pos - w / 2 + 0.3), cj(0.15), 0), H.p(ci(pos + w / 2 + 0.3), cj(0.15), 0), H.p(ci(pos + w / 2 + 1.6), cj(3.2), 0), H.p(ci(pos - w / 2 + 1.6), cj(3.2), 0)]
+      : [H.p(ci(0.15), cj(pos - w / 2 + 0.2), 0), H.p(ci(0.15), cj(pos + w / 2 + 0.2), 0), H.p(ci(3.4), cj(pos + w / 2 + 1.2), 0), H.p(ci(3.4), cj(pos - w / 2 + 1.2), 0)]
   H.tint(P, 'sun', tone)
   return P
 }
@@ -480,7 +483,7 @@ export function drawShell(H: Hand, R: Rng, rm: Room, o: { edges?: Edges; onFloor
   const wall = rm.walls || {}
   if (full.length) {
     backWalls(H, R, rm, wall, full)
-    for (const win of (rm.windows || []).filter(on)) windowOn(H, R, win.side, win.pos, win.z ?? 1.1, win.w ?? 2, win.h ?? 1.4, o.sky)
+    for (const win of (rm.windows || []).filter(on)) windowOn(H, R, win.side, win.pos, win.z ?? 1.1, win.w ?? 2, win.h ?? 1.4, o.sky, win.primary !== false)
     if (on(rm.door)) doorOn(H, R, rm.door!.side, rm.door!.pos)
     for (const ot of (rm.outlets || []).filter(on)) outletOn(H, R, ot.side, ot.pos)
     wallTrim(H, R, rm, wall, full)
