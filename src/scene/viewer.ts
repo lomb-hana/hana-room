@@ -3,7 +3,7 @@
 // live every frame, sorted in among the things of their room.
 
 import { iso, mkHand, lerp, streamOf, clamp, pip } from '../engine/press.ts'
-import { WALL_H, roomBounds, roomOrigin, windowPane } from '../engine/world.ts'
+import { ROOM, WALL_H, frontFence, roomBounds, roomOrigin, windowPane } from '../engine/world.ts'
 import { dimOf, drawFairyLights, drawLeaves, drawParadeBalloon, drawRain, isLeafSeason, isLightsSeason, isParadeWeek, skyKey, skyNow, type SkyState } from '../engine/sky.ts'
 import { drawBoardPins, type BoardData } from '../engine/board-draw.ts'
 import { depthOf, drawThing, screenBox, type Kind } from '../engine/kinds.ts'
@@ -166,7 +166,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     const sk = skyKey(sky)
     if (!R.base || R.base.ratio !== ratio || R.base.sky !== sk) {
       const b = R.b
-      R.base = { ratio, sky: sk, cv: printed(b.x1 - b.x0, b.y1 - b.y0, ratio, b.x0, b.y0, (c) => drawBase(mkHand(c, { seed: 1 }), R.plan.room, R.plan.items, kinds, {}, { sky })) }
+      R.base = { ratio, sky: sk, cv: printed(b.x1 - b.x0, b.y1 - b.y0, ratio, b.x0, b.y0, (c) => drawBase(mkHand(c, { seed: 1 }), R.plan.room, R.plan.items, kinds, {}, { edges: R.plan.edges, sky })) }
     }
     return R.base!
   }
@@ -235,14 +235,42 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     moveTo({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 + 30, z: fitZoom(b) }, animate)
   }
 
+  function primaryRoom(botId: string): RoomEntry | null {
+    const exact = rooms.get(botId)
+    if (exact) return exact
+    let best: RoomEntry | null = null
+    for (const R of rooms.values()) {
+      if (R.plan.botId !== botId) continue
+      if (!best || R.plan.room.at[0] + R.plan.room.at[1] < best.plan.room.at[0] + best.plan.room.at[1]) best = R
+    }
+    return best
+  }
+
+  function botBounds(botId: string) {
+    let x0 = Infinity
+    let y0 = Infinity
+    let x1 = -Infinity
+    let y1 = -Infinity
+    let count = 0
+    for (const R of rooms.values()) {
+      if (R.plan.botId !== botId) continue
+      count++
+      x0 = Math.min(x0, R.ox + R.b.x0)
+      y0 = Math.min(y0, R.oy + R.b.y0 - 40)
+      x1 = Math.max(x1, R.ox + R.b.x1)
+      y1 = Math.max(y1, R.oy + R.b.y1)
+    }
+    return count ? { x0, y0, x1, y1, count } : null
+  }
+
   function focus(botId: string) {
-    const R = rooms.get(botId)
-    if (!R) return
+    const b = botBounds(botId)
+    if (!b) return
     userCam = true
-    const z = clamp(Math.min(vw / 900, vh / 640) * 1.15, 0.7, 1.75)
+    const z = b.count > 1 ? fitZoom(b) : clamp(Math.min(vw / 900, vh / 640) * 1.15, 0.7, 1.75)
     // Off-centre to the left so the details drawer on the right does not cover it.
     const shift = vw > 900 ? 190 / z : 0
-    moveTo({ x: R.ox + (R.b.x0 + R.b.x1) / 2 + shift, y: R.oy + (R.b.y0 + R.b.y1) / 2 + 20, z }, true)
+    moveTo({ x: (b.x0 + b.x1) / 2 + shift, y: (b.y0 + b.y1) / 2 + 20, z }, true)
   }
 
   function zoomBy(stepBy: number, px?: number, py?: number) {
@@ -281,10 +309,15 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, stage.width, stage.height)
     const list = [...rooms.values()].sort((a, b) => a.plan.room.at[0] + a.plan.room.at[1] - (b.plan.room.at[0] + b.plan.room.at[1]) || a.plan.room.at[0] - b.plan.room.at[0])
+    const visible = list.filter(roomInView)
     const now = performance.now()
-    for (const R of list) {
-      if (!roomInView(R)) continue
-      // A pen-hatched drop shadow under the room's card, like the shadows of an ink drawing.
+    const leafSeason = leafSeasonNow()
+    const paradeWeek = paradeWeekNow()
+    const lightsSeason = lightsSeasonNow()
+    const meteors = meteorLevelNow()
+
+    // Pass 1: drop shadows under every space card, before any floors so adjacent cards never get shadowed over.
+    for (const R of visible) {
       ctx.save()
       ctx.fillStyle = hatchOf(ctx)
       ctx.beginPath()
@@ -292,16 +325,17 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
       corners.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
       ctx.fill()
       ctx.restore()
+    }
+
+    // Pass 2: room bases (floors, walls, rugs, wall-hung props) and live wall/window overlays.
+    for (const R of visible) {
       const base = baseOf(R)
       blit(base.cv, base.ratio, R.ox + R.b.x0, R.oy + R.b.y0)
       ctx.save()
       ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
       const rainH = mkHand(ctx, { seed: 8, fine: true })
-      const leafSeason = leafSeasonNow()
-      const paradeWeek = paradeWeekNow()
-      const lightsSeason = lightsSeasonNow()
-      const meteors = meteorLevelNow()
       for (const win of R.plan.room.windows || []) {
+        if (R.plan.edges[win.side] !== 'wall') continue
         const pane = windowPane(rainH, win.side, win.pos, win.z ?? 1, win.w ?? 1.6, win.h ?? 1.2)
         drawMeteors(rainH, pane, t, sky, prefersReducedMotion(), meteors)
         drawRain(rainH, pane, t, sky, prefersReducedMotion())
@@ -312,8 +346,10 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
           drawPartyWindow(rainH, pane, Math.max(0, t - showT0), party, partyShow, prefersReducedMotion())
         }
       }
-      // Hana's solstice sunbeam, lying on the floor under the furniture.
-      if (R.plan.botId === 'hana' && solBeam.n > 0) drawSolsticeBeam(rainH, t - solBeam.at, prefersReducedMotion(), solBeam.n === 17)
+      // Hana's solstice sunbeam, lying on the floor under the furniture in the room with the stone.
+      if (R.plan.botId === 'hana' && solBeam.n > 0 && R.plan.items.some((it) => it.kind === STONE_KIND)) {
+        drawSolsticeBeam(rainH, t - solBeam.at, prefersReducedMotion(), solBeam.n === 17)
+      }
       const boardItem = R.plan.items.find((it) => it.kind === 'corkboard')
       if (board && boardItem && kinds.corkboard) drawBoardPins(rainH, boardItem, kinds.corkboard, board)
       const adventItem = kinds[ADVENT_KIND] && R.plan.items.find((it) => it.kind === ADVENT_KIND)
@@ -321,100 +357,125 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
       const stockingItem = kinds[STOCKING_KIND] && R.plan.items.find((it) => it.kind === STOCKING_KIND)
       if (stockingItem) drawStockingPop(rainH, stockingItem, kinds[STOCKING_KIND], t - stockingPop.at, stockingPop.which, stockingPop.coal, prefersReducedMotion())
       ctx.restore()
-      const things: Array<{ key: number; it?: Item; actor?: Actor }> = []
+    }
+
+    // Pass 3: unified whole-house depth-sorted standing things and actors so front rooms never clip Hana in doorways.
+    const things: Array<{ key: number; R: RoomEntry; it?: Item; actor?: Actor }> = []
+    for (const R of visible) {
+      const baseDepth = (R.plan.room.at[0] + R.plan.room.at[1]) * R.plan.pitch
       for (const it of R.plan.items) {
         const k = kinds[it.kind]
-        if (k && layerOf(k) === 'stand') things.push({ key: depthOf(k, it), it })
+        if (k && layerOf(k) === 'stand') things.push({ key: baseDepth + depthOf(k, it), R, it })
       }
-      const actor = actors.get(R.plan.botId)
-      if (actor) things.push({ key: actor.i + actor.j + (actor.z > 0 ? 0.3 : 0.01), actor })
-      things.sort((a, b) => a.key - b.key)
-      for (const th of things) {
-        if (th.actor) {
-          const p = actorScreen(R, th.actor)
-          ctx.save()
-          ctx.setTransform(zr() * SCALE, 0, 0, zr() * SCALE, Math.round(devX(p.x)), Math.round(devY(p.y)))
-          drawMascot(mkHand(ctx, { seed: 5 }), looks.get(th.actor.id)!, poseOf(th.actor, t, now))
-          ctx.restore()
-          continue
-        }
-        const s = spriteOf(th.it!)
-        blit(s.cv, s.ratio, R.ox + s.x0, R.oy + s.y0)
-        if (th.it!.kind === CRT_KIND) {
-          const lit = actors.get(R.plan.botId)?.mood === 'work'
-          ctx.save()
-          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
-          const crtH = mkHand(ctx, { seed: 2, fine: true })
-          drawCrtScreen(crtH, th.it!, kinds[th.it!.kind], t, lit)
-          if (party > 0.01 && partyShow && partyFlashesCrt(partyShow)) {
-            drawPartyCrt(crtH, th.it!, kinds[th.it!.kind], Math.max(0, t - showT0), party, prefersReducedMotion())
-          }
-          ctx.restore()
-        }
-        if (th.it!.kind === MUG_KIND) {
-          ctx.save()
-          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
-          drawMug(mkHand(ctx, { seed: 6, fine: true }), th.it!, kinds[th.it!.kind], t, mug.drink, t - mug.at, prefersReducedMotion())
-          ctx.restore()
-        }
-        if (th.it!.kind === TV_KIND && R.plan.botId === 'hana' && tvHunt.n > 0) {
-          ctx.save()
-          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
-          drawTvHunt(mkHand(ctx, { seed: 14, fine: true }), th.it!, kinds[th.it!.kind], tvHunt.n, t - tvHunt.at, prefersReducedMotion())
-          ctx.restore()
-        }
-        if (th.it!.kind === OCTO_KIND) {
-          ctx.save()
-          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
-          drawOcto(mkHand(ctx, { seed: 13, fine: true }), th.it!, kinds[th.it!.kind], t, t - octo.at, octo.spook, prefersReducedMotion())
-          ctx.restore()
-        }
-        if (th.it!.kind === GLOBE_KIND) {
-          ctx.save()
-          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
-          drawGlobe(mkHand(ctx, { seed: 9, fine: true }), th.it!, kinds[th.it!.kind], t - globe.at, globe.blizzard, prefersReducedMotion())
-          ctx.restore()
-        }
-        if (th.it!.kind === RECORD_KIND && (musicOn() || party > 0.02)) {
-          ctx.save()
-          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
-          drawPlayingRecord(mkHand(ctx, { seed: 3, fine: true }), th.it!, kinds[th.it!.kind], t)
-          ctx.restore()
-        }
+    }
+    const visibleBots = new Set(visible.map((R) => R.plan.botId))
+    for (const botId of visibleBots) {
+      const actor = actors.get(botId)
+      const base = primaryRoom(botId)
+      if (!actor || !base) continue
+      const baseDepth = (base.plan.room.at[0] + base.plan.room.at[1]) * base.plan.pitch
+      things.push({ key: baseDepth + actor.i + actor.j + (actor.z > 0 ? 0.3 : 0.01), R: base, actor })
+    }
+    things.sort((a, b) => a.key - b.key)
+
+    for (const th of things) {
+      const R = th.R
+      if (th.actor) {
+        const p = actorScreen(R, th.actor)
+        ctx.save()
+        ctx.setTransform(zr() * SCALE, 0, 0, zr() * SCALE, Math.round(devX(p.x)), Math.round(devY(p.y)))
+        drawMascot(mkHand(ctx, { seed: 5 }), looks.get(th.actor.id)!, poseOf(th.actor, t, now))
+        ctx.restore()
+        continue
       }
-      if (party > 0.01) {
-        const dance = R.plan.dance
+      const s = spriteOf(th.it!)
+      blit(s.cv, s.ratio, R.ox + s.x0, R.oy + s.y0)
+      if (th.it!.kind === CRT_KIND) {
+        const lit = actors.get(R.plan.botId)?.mood === 'work'
         ctx.save()
         ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
-        if (partyShow) drawParty(mkHand(ctx, { seed: 7, fine: true }), Math.max(0, t - showT0), party, { i: dance.i, j: dance.j }, prefersReducedMotion(), partyShow)
+        const crtH = mkHand(ctx, { seed: 2, fine: true })
+        drawCrtScreen(crtH, th.it!, kinds[th.it!.kind], t, lit)
+        if (party > 0.01 && partyShow && partyFlashesCrt(partyShow)) {
+          drawPartyCrt(crtH, th.it!, kinds[th.it!.kind], Math.max(0, t - showT0), party, prefersReducedMotion())
+        }
         ctx.restore()
       }
-      const dim = dimOf(sky.period, sky.weather)
+      if (th.it!.kind === MUG_KIND) {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        drawMug(mkHand(ctx, { seed: 6, fine: true }), th.it!, kinds[th.it!.kind], t, mug.drink, t - mug.at, prefersReducedMotion())
+        ctx.restore()
+      }
+      if (th.it!.kind === TV_KIND && R.plan.botId === 'hana' && tvHunt.n > 0) {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        drawTvHunt(mkHand(ctx, { seed: 14, fine: true }), th.it!, kinds[th.it!.kind], tvHunt.n, t - tvHunt.at, prefersReducedMotion())
+        ctx.restore()
+      }
+      if (th.it!.kind === OCTO_KIND) {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        drawOcto(mkHand(ctx, { seed: 13, fine: true }), th.it!, kinds[th.it!.kind], t, t - octo.at, octo.spook, prefersReducedMotion())
+        ctx.restore()
+      }
+      if (th.it!.kind === GLOBE_KIND) {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        drawGlobe(mkHand(ctx, { seed: 9, fine: true }), th.it!, kinds[th.it!.kind], t - globe.at, globe.blizzard, prefersReducedMotion())
+        ctx.restore()
+      }
+      if (th.it!.kind === RECORD_KIND && (musicOn() || party > 0.02)) {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        drawPlayingRecord(mkHand(ctx, { seed: 3, fine: true }), th.it!, kinds[th.it!.kind], t)
+        ctx.restore()
+      }
+    }
+
+    // Pass 4: front picket fences on outdoor spaces and party lighting.
+    for (const R of visible) {
+      if (R.plan.edges.se === 'fence' || R.plan.edges.sw === 'fence') {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        const H = mkHand(ctx, { seed: 1 })
+        const Rf = streamOf('fence', R.plan.id)
+        if (R.plan.edges.se === 'fence') frontFence(H, Rf, R.plan.room, 'se')
+        if (R.plan.edges.sw === 'fence') frontFence(H, Rf, R.plan.room, 'sw')
+        ctx.restore()
+      }
+      if (party > 0.01 && partyShow) {
+        const dance = R.plan.dance
+        const di = Math.floor(dance.i / ROOM)
+        const dj = Math.floor(dance.j / ROOM)
+        if (R.plan.room.at[0] === di && R.plan.room.at[1] === dj) {
+          ctx.save()
+          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+          drawParty(mkHand(ctx, { seed: 7, fine: true }), Math.max(0, t - showT0), party, { i: dance.i - di * ROOM, j: dance.j - dj * ROOM }, prefersReducedMotion(), partyShow)
+          ctx.restore()
+        }
+      }
+    }
+
+    // Pass 5: night/dusk dimming (only full-height outer walls shaded at WALL_H, never low dividers/fences) and warm glows.
+    const dim = dimOf(sky.period, sky.weather)
+    for (const R of visible) {
       if (dim) {
         ctx.save()
         ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
         const H = mkHand(ctx, { seed: 1 })
-        const sil = [
-          ...H.tile(0, 0, 9, 9, 0),
-          H.p(9, 0, WALL_H),
-          H.p(0, 0, WALL_H),
-          H.p(0, 9, WALL_H),
-        ]
-        // Floor diamond plus the two back walls.
-        const floor = H.tile(0, 0, 9, 9, 0)
-        const nw = [H.p(0, 0, 0), H.p(0, 9, 0), H.p(0, 9, WALL_H), H.p(0, 0, WALL_H)]
-        const ne = [H.p(0, 0, 0), H.p(9, 0, 0), H.p(9, 0, WALL_H), H.p(0, 0, WALL_H)]
-        const c = ctx
-        c.globalAlpha = dim.alpha
-        c.fillStyle = dim.fill
-        for (const P of [floor, nw, ne]) {
-          c.beginPath()
-          P.forEach((pt, n) => (n ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1])))
-          c.closePath()
-          c.fill()
+        const polys = [H.tile(0, 0, 9, 9, 0)]
+        if (R.plan.edges.nw === 'wall') polys.push([H.p(0, 0, 0), H.p(0, 9, 0), H.p(0, 9, WALL_H), H.p(0, 0, WALL_H)])
+        if (R.plan.edges.ne === 'wall') polys.push([H.p(0, 0, 0), H.p(9, 0, 0), H.p(9, 0, WALL_H), H.p(0, 0, WALL_H)])
+        ctx.globalAlpha = dim.alpha
+        ctx.fillStyle = dim.fill
+        for (const P of polys) {
+          ctx.beginPath()
+          P.forEach((pt, n) => (n ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])))
+          ctx.closePath()
+          ctx.fill()
         }
         ctx.restore()
-        void sil
       }
       if (sky.period === 'night' || sky.period === 'dusk') {
         const lamp = R.plan.items.find((it) => it.kind === 'table-lamp')
@@ -426,11 +487,20 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
           H.glow(p[0], p[1], sky.period === 'night' ? 54 : 34, sky.period === 'night' ? 40 : 24, 'sun', sky.period === 'night' ? 0.55 : 0.32)
           ctx.restore()
         }
+        const fire = R.plan.items.find((it) => it.kind === 'fire-pit')
+        if (fire) {
+          ctx.save()
+          ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+          const H = mkHand(ctx, { seed: 15, fine: true })
+          const p = H.p(fire.at.i + 0.6, fire.at.j + 0.6, 0.45)
+          H.glow(p[0], p[1], sky.period === 'night' ? 68 : 42, sky.period === 'night' ? 46 : 30, 'coral', sky.period === 'night' ? 0.48 : 0.28)
+          H.glow(p[0], p[1], sky.period === 'night' ? 42 : 26, sky.period === 'night' ? 30 : 20, 'sun', sky.period === 'night' ? 0.5 : 0.3)
+          ctx.restore()
+        }
       }
     }
   }
 
-  // ---------------- input ----------------
   const at = (e: { clientX: number; clientY: number }): [number, number] => {
     const r = stage.getBoundingClientRect()
     return [e.clientX - r.left, e.clientY - r.top]
@@ -447,7 +517,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     // Bots first: a circle round the body.
     let best: { id: string; d: number } | null = null
     for (const [id, a] of actors) {
-      const R = rooms.get(id)
+      const R = primaryRoom(id)
       if (!R) continue
       const p = actorScreen(R, a)
       const cy = p.y - (BODY / 2 + a.z * 32 + 4) * SCALE
@@ -471,6 +541,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     // The window pane on the back wall, after props so the tree in front of it still wins.
     for (const R of [...rooms.values()].reverse()) {
       for (const win of R.plan.room.windows || []) {
+        if (R.plan.edges[win.side] !== 'wall') continue
         const pane = windowPane(paneH, win.side, win.pos, win.z ?? 1, win.w ?? 1.6, win.h ?? 1.2)
         if (pip(pane, wx - R.ox, wy - R.oy)) return { botId: R.plan.botId, bot: false, item: WINDOW_KIND }
       }
@@ -660,20 +731,25 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
       kinds = k
       const now = performance.now()
       const wallNow = Date.now()
-      const keep = new Set(plans.map((p) => p.botId))
-      for (const id of [...rooms.keys()]) if (!keep.has(id)) rooms.delete(id)
-      for (const id of [...actors.keys()]) if (!keep.has(id)) actors.delete(id)
+      const keepSpaces = new Set(plans.map((p) => p.id))
+      const keepBots = new Set(plans.map((p) => p.botId))
+      for (const id of [...rooms.keys()]) if (!keepSpaces.has(id)) rooms.delete(id)
+      for (const id of [...actors.keys()]) if (!keepBots.has(id)) actors.delete(id)
+      const seenBots = new Set<string>()
       for (const plan of plans) {
         looks.set(plan.botId, botLooks[plan.botId])
-        const ver = JSON.stringify([plan.room, plan.items])
-        const [ox, oy] = roomOrigin(plan.room.at)
-        const have = rooms.get(plan.botId)
-        if (!have || have.ver !== ver) rooms.set(plan.botId, { plan, ox, oy, b: roomBounds(plan.room), ver, base: null })
-        const actor = actors.get(plan.botId)
-        if (!actor) actors.set(plan.botId, createActor({ plan, live: lives[plan.botId], now: wallNow }))
-        else {
-          actor.plan = plan
-          setLive(actor, lives[plan.botId], now)
+        const ver = JSON.stringify([plan.room, plan.items, plan.edges, plan.pitch])
+        const [ox, oy] = roomOrigin(plan.room.at, plan.pitch)
+        const have = rooms.get(plan.id)
+        if (!have || have.ver !== ver) rooms.set(plan.id, { plan, ox, oy, b: roomBounds(plan.room), ver, base: null })
+        if (!seenBots.has(plan.botId)) {
+          seenBots.add(plan.botId)
+          const actor = actors.get(plan.botId)
+          if (!actor) actors.set(plan.botId, createActor({ plan, live: lives[plan.botId], now: wallNow }))
+          else {
+            actor.plan = plan
+            setLive(actor, lives[plan.botId], now)
+          }
         }
       }
       if (!userCam) fit(false)
@@ -727,7 +803,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     mood: (botId: string) => actors.get(botId)?.mood ?? null,
     // Where a bot's head and its room's sign are on the page, in CSS px.
     anchors(botId: string) {
-      const R = rooms.get(botId)
+      const R = primaryRoom(botId)
       const a = actors.get(botId)
       if (!R || !a) return null
       const p = actorScreen(R, a)
@@ -752,12 +828,12 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     // A slow camera move to a room (or the whole office when no bot), at zoom `z`.
     // `dx`/`dy` shift the target in world px.
     glideTo({ botId, z, ms, dx = 0, dy = 0 }: { botId?: string; z?: number; ms: number; dx?: number; dy?: number }) {
-      const R = botId ? rooms.get(botId) : null
+      const bb = botId ? botBounds(botId) : null
       const b = worldBounds()
-      const x = R ? R.ox + (R.b.x0 + R.b.x1) / 2 : (b.x0 + b.x1) / 2
-      const y = R ? R.oy + (R.b.y0 + R.b.y1) / 2 : (b.y0 + b.y1) / 2 + 30
+      const x = bb ? (bb.x0 + bb.x1) / 2 : (b.x0 + b.x1) / 2
+      const y = bb ? (bb.y0 + bb.y1) / 2 : (b.y0 + b.y1) / 2 + 30
       userCam = true
-      tween = { x0: cam.x, y0: cam.y, z0: cam.z, x1: x + dx, y1: y + dy, z1: z ?? (R ? cam.z : fitZoom(b)), t0: clock, d: ms / 1000, glide: true }
+      tween = { x0: cam.x, y0: cam.y, z0: cam.z, x1: x + dx, y1: y + dy, z1: z ?? (bb ? cam.z : fitZoom(b)), t0: clock, d: ms / 1000, glide: true }
     },
     start() {
       ro.observe(view)

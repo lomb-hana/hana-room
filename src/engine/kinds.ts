@@ -271,6 +271,27 @@ const PRIM: Record<string, Prim> = {
     const col = c.col(s.color!)
     const col2 = c.col(s.color2 || 'cream')
     const pat = s.pattern || 'plain'
+    if (pat === 'stones') {
+      const pads: Array<[number, number, number, number]> = [
+        [0.42, 0.35, 0.34, 0.26],
+        [0.86, 1.05, 0.36, 0.28],
+        [0.48, 1.8, 0.34, 0.26],
+        [0.92, 2.52, 0.36, 0.28],
+      ]
+      for (const [pu, pv, rw, rd] of pads) {
+        const [si, sj] = c.pl.W(pu, pv, 0)
+        const S: Vec[] = []
+        for (let k = 0; k < 20; k++) {
+          const t = (k / 20) * TAU
+          S.push(H.p(si + Math.cos(t) * rw, sj + Math.sin(t) * rd, zz))
+        }
+        H.fill(S, 'paper', 1)
+        H.tint(S, col[0], col[1] * 0.65)
+        H.tint(S, 'blue', 0.08)
+        H.outline(R, S, 'blue', 0.85, { tone: 0.8, amp: 0.14 })
+      }
+      return
+    }
     let P = H.tile(i, j, wi, dj, zz)
     if (pat === 'round' || pat === 'blossom') {
       const ci = i + wi / 2

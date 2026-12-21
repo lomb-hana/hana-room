@@ -108,15 +108,29 @@ function actFor(tool: string | null): Act | null {
 }
 
 // ---------------- paths ----------------
-const tileOf = (v: number) => clamp(Math.floor(v), 0, ROOM - 1)
+const tileOf = (v: number, max: number) => clamp(Math.floor(v), 0, max - 1)
 
-// Breadth-first search over free tiles, 8 ways (diagonals only past two free sides).
+// Interior divider walls sit on multiples of ROOM (9). Crossing one is only allowed
+// straight through the doorway tile (index 4 in each 9-tile span, center 4.5, inside GAP [3.55, 5.45]).
+function canCross(i: number, j: number, ni: number, nj: number): boolean {
+  const crossI = Math.floor(i / ROOM) !== Math.floor(ni / ROOM)
+  const crossJ = Math.floor(j / ROOM) !== Math.floor(nj / ROOM)
+  if (crossI && crossJ) return false
+  if (crossI) return j === nj && j % ROOM === 4
+  if (crossJ) return i === ni && i % ROOM === 4
+  return true
+}
+
+// Breadth-first search over free tiles, 8 ways (diagonals only past two free sides,
+// and never diagonally across an interior divider wall).
 function findPath(plan: RoomPlan, from: [number, number], to: [number, number]): Array<[number, number]> {
-  const [si, sj] = [tileOf(from[0]), tileOf(from[1])]
-  const [ti, tj] = [tileOf(to[0]), tileOf(to[1])]
-  const free = (i: number, j: number) => i >= 0 && j >= 0 && i < ROOM && j < ROOM && (plan.free[i][j] || (i === ti && j === tj) || (i === si && j === sj))
+  const W = plan.gridW
+  const D = plan.gridD
+  const [si, sj] = [tileOf(from[0], W), tileOf(from[1], D)]
+  const [ti, tj] = [tileOf(to[0], W), tileOf(to[1], D)]
+  const free = (i: number, j: number) => i >= 0 && j >= 0 && i < W && j < D && (plan.free[i][j] || (i === ti && j === tj) || (i === si && j === sj))
   const prev = new Map<number, number>()
-  const key = (i: number, j: number) => i * ROOM + j
+  const key = (i: number, j: number) => i * D + j
   const queue: Array<[number, number]> = [[si, sj]]
   prev.set(key(si, sj), -1)
   while (queue.length) {
@@ -126,14 +140,15 @@ function findPath(plan: RoomPlan, from: [number, number], to: [number, number]):
       const ni = i + di
       const nj = j + dj
       if (!free(ni, nj) || prev.has(key(ni, nj))) continue
-      if (di && dj && (!free(i + di, j) || !free(i, j + dj))) continue
+      if (!canCross(i, j, ni, nj)) continue
+      if (di && dj && (!free(i + di, j) || !free(i, j + dj) || !canCross(i, j, i + di, j) || !canCross(i, j, i, j + dj))) continue
       prev.set(key(ni, nj), key(i, j))
       queue.push([ni, nj])
     }
   }
   if (!prev.has(key(ti, tj))) return [from, to]
   const tiles: Array<[number, number]> = []
-  for (let k = key(ti, tj); k !== -1; k = prev.get(k)!) tiles.unshift([Math.floor(k / ROOM) + 0.5, (k % ROOM) + 0.5])
+  for (let k = key(ti, tj); k !== -1; k = prev.get(k)!) tiles.unshift([Math.floor(k / D) + 0.5, (k % D) + 0.5])
   // Start where the bot stands and end on the exact spot.
   tiles[0] = from
   tiles[tiles.length - 1] = to
@@ -174,10 +189,12 @@ function walkTo(a: Actor, to: Spot, then: Task): Task {
 }
 
 function wanderSpot(a: Actor): Spot {
-  for (let n = 0; n < 20; n++) {
-    const i = 1 + Math.floor(a.R() * 7)
-    const j = 1 + Math.floor(a.R() * 6)
-    if (a.plan.free[i][j]) return { i: i + 0.5, j: j + 0.5, face: pk(a.R, ['se', 'sw'] as Face[]), act: 'think' }
+  const maxI = Math.max(1, a.plan.gridW - 2)
+  const maxJ = Math.max(1, a.plan.gridD - 2)
+  for (let n = 0; n < 30; n++) {
+    const i = 1 + Math.floor(a.R() * maxI)
+    const j = 1 + Math.floor(a.R() * maxJ)
+    if (a.plan.free[i]?.[j]) return { i: i + 0.5, j: j + 0.5, face: pk(a.R, ['se', 'sw'] as Face[]), act: 'think' }
   }
   return { i: 4.5, j: 4.5, face: 'se', act: 'think' }
 }

@@ -9,7 +9,7 @@
 
 import { pk, streamOf } from './engine/press.ts'
 import { footprint, kindOf, type Kind } from './engine/kinds.ts'
-import { ROOM } from './engine/world.ts'
+import { EDGES, PITCH, ROOM, edgesFor, type Edges } from './engine/world.ts'
 import { ADVENT_KIND, isAdventSeason } from './engine/advent.ts'
 import { GLOBE_KIND, isGlobeSeason } from './engine/globe.ts'
 import { OVERLORD_KIND } from './engine/overlord.ts'
@@ -26,10 +26,15 @@ export type Spot = { i: number; j: number; face: Face; act: Act; z?: number }
 export type Theme = 'lobby' | 'shop' | 'lab' | 'calls' | 'studio' | 'library' | 'dev' | 'den'
 
 export type RoomPlan = {
+  id: string
   botId: string
   theme: Theme
   room: Room
+  edges: Edges
+  pitch: number
   items: Item[]
+  gridW: number
+  gridD: number
   bed: Spot
   work: Spot[]
   // Center of the rug: where Hana dances when a record is playing.
@@ -337,10 +342,15 @@ export function planRoom({ snapshot, at, kinds }: { snapshot: BotSnapshot; at: [
     for (const [i, j] of footprint(kind, item)) if (i >= 0 && j >= 0 && i < ROOM && j < ROOM) free[i][j] = false
   }
   return {
+    id: bot.id,
     botId: bot.id,
     theme,
     room,
+    edges: EDGES,
+    pitch: PITCH,
     items,
+    gridW: ROOM,
+    gridD: ROOM,
     bed: { i: 7.15, j: 6.55, face: 'se', act: 'think', z: 0.2 },
     work: def.work,
     dance: { i: 4.1, j: 3.5, face: 'se', act: 'dance' },
@@ -368,7 +378,225 @@ export function orderBots(bots: BotSnapshot[]) {
   return [...bots].sort((a, b) => Number(themeOf(b) === 'lobby') - Number(themeOf(a) === 'lobby'))
 }
 
+function houstonClock() {
+  const nowParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date())
+  return {
+    hour: Number(nowParts.find((p) => p.type === 'hour')?.value ?? 10),
+    minute: Number(nowParts.find((p) => p.type === 'minute')?.value ?? 10),
+  }
+}
+
+function materializeItems(spaceId: string, puts: Put[], kinds: Record<string, Kind>): Item[] {
+  const items: Item[] = puts.map((put, n) => ({
+    id: `${spaceId}:${n}`,
+    kind: put.kind,
+    name: put.kind,
+    room: spaceId,
+    at: put.at,
+    colors: put.colors,
+    options: put.options,
+  }))
+  for (const item of items) {
+    const kind = kindOf(kinds, item)
+    if (kind?.place === 'wall' && item.at.z === undefined) item.at.z = kind.z ?? 1.2
+  }
+  return items
+}
+
+// Hana's 2x2 house: four 9x9 tile spaces snapped edge to edge on one floor.
+// [0,0] Study (full nw + ne walls)   | [1,0] Bedroom (full ne wall, low nw divider)
+// [0,1] Lounge (full nw wall, low ne)| [1,1] Garden Patio (outdoors, low back dividers, front picket fences)
+export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: Record<string, Kind> }): RoomPlan[] {
+  const { bot } = snapshot
+  const { hour, minute } = houstonClock()
+  const hasAuto = snapshot.automations.length > 0
+
+  const studyRoom: Room = {
+    id: `${bot.id}:study`,
+    type: 'den',
+    name: "Hana's Study",
+    at: [0, 0],
+    w: ROOM,
+    d: ROOM,
+    walls: { ink: 'sun', tone: 0.16, style: 'plain', ink2: 'coral', tone2: 0.06 },
+    floor: { style: 'planks', ink: 'sun', tone: 0.3 },
+    windows: [{ side: 'nw', pos: 7.4, w: 1.6, h: 1.2, z: 1.0 }],
+    bulb: { side: 'ne', pos: 7.6 },
+  }
+
+  const bedroomRoom: Room = {
+    id: `${bot.id}:bedroom`,
+    type: 'den',
+    name: 'Bedroom',
+    at: [1, 0],
+    w: ROOM,
+    d: ROOM,
+    walls: { ink: 'coral', tone: 0.14, style: 'plain', ink2: 'sun', tone2: 0.05 },
+    floor: { style: 'planks', ink: 'coral', tone: 0.14, ink2: 'sun', tone2: 0.12 },
+    windows: [{ side: 'ne', pos: 7.0, w: 1.6, h: 1.2, z: 1.0 }],
+    bulb: { side: 'ne', pos: 5.2 },
+  }
+
+  const loungeRoom: Room = {
+    id: `${bot.id}:lounge`,
+    type: 'den',
+    name: 'Lounge',
+    at: [0, 1],
+    w: ROOM,
+    d: ROOM,
+    walls: { ink: 'sun', tone: 0.14, style: 'plain', ink2: 'teal', tone2: 0.04 },
+    floor: { style: 'planks', ink: 'sun', tone: 0.22 },
+    windows: [{ side: 'nw', pos: 7.1, w: 1.6, h: 1.2, z: 1.0 }],
+    bulb: { side: 'nw', pos: 5.2 },
+  }
+
+  const patioRoom: Room = {
+    id: `${bot.id}:patio`,
+    type: 'den',
+    name: 'Garden Patio',
+    at: [1, 1],
+    w: ROOM,
+    d: ROOM,
+    walls: { ink: 'sun', tone: 0.16, style: 'plain' },
+    floor: { style: 'grass', ink: 'teal', tone: 0.16, ink2: 'sun', tone2: 0.18 },
+    windows: [],
+    outdoor: true,
+  }
+
+  const studyPuts: Put[] = [
+    { kind: 'rug', at: { i: 2.6, j: 2.5, face: 'ne' }, colors: { rug: 'pink', pattern: 'cream' }, options: { pattern: 'blossom' } },
+    desk({ i: 0.6, j: 0, face: 'ne' }, 'oak'),
+    on('crt-pc', { i: 0.72, j: 0.08, z: 0.86, face: 'ne' }),
+    on('table-lamp', { i: 2.12, j: 0.32, z: 0.86, face: 'ne' }),
+    on('cozy-mug', { i: 2.3, j: 0.73, z: 0.86, face: 'ne' }),
+    on('cactus', { i: 1.95, j: 0.65, z: 0.86, face: 'ne' }),
+    on('anime-figure', { i: 2.1, j: 0.55, z: 0.86, face: 'ne' }),
+    ...(isGlobeSeason() ? [on(GLOBE_KIND, { i: 1.6, j: 0.72, z: 0.86, face: 'ne' })] : []),
+    { kind: 'garland', at: { i: 0.5, j: 0, z: 2.0, face: 'ne' } },
+    { kind: 'clock', at: { i: 0, j: 1.1, z: 1.75, face: 'nw' }, options: { hour, minute } },
+    ...(isAdventSeason() ? [{ kind: ADVENT_KIND, at: { i: 0, j: 1.8, z: 1.15, face: 'nw' as Face } }] : []),
+    ...(hasAuto ? [{ kind: 'calendar', at: { i: 0, j: 2.5, z: 1.3, face: 'nw' as Face } }] : []),
+    { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
+    on('octo-tank', { i: 0.08, j: 4.25, z: 2.6, face: 'nw' }),
+    { kind: 'bench-plant', at: { i: 0, j: 5.2, face: 'nw' } },
+    { kind: 'christmas-tree', at: { i: 0, j: 6.2, face: 'nw' } },
+    { kind: 'gift-pile', at: { i: 1.3, j: 6.55, face: 'nw' } },
+    { kind: 'solstice-stone', at: { i: 0.12, j: 8.3, face: 'nw' } },
+  ]
+
+  const bedroomPuts: Put[] = [
+    { kind: 'rug', at: { i: 3.3, j: 3.6, face: 'ne' }, colors: { rug: 'pink', pattern: 'cream' }, options: { pattern: 'border' } },
+    { kind: 'wardrobe', at: { i: 0.5, j: 0, face: 'ne' }, colors: { body: 'oak', knobs: 'pink' } },
+    { kind: 'bot-bed', at: { i: 3.6, j: 0.25, face: 'ne' }, colors: { base: 'oak', cushion: 'blush', pillow: 'cream', blanket: 'pink' } },
+    { kind: 'side-table', at: { i: 5.25, j: 0.15, face: 'ne' }, colors: { top: 'oak', stem: 'walnut' } },
+    on('alarm-clock', { i: 5.45, j: 0.35, z: 0.63, face: 'ne' }),
+    { kind: 'snake-plant', at: { i: 7.8, j: 7.6, face: 'ne' } },
+    { kind: 'stockings', at: { i: 2.2, j: 0, z: 1.6, face: 'ne' } },
+    { kind: 'mittens', at: { i: 3.55, j: 0, z: 1.55, face: 'ne' } },
+    { kind: 'wreath', at: { i: 4.5, j: 0, z: 1.48, face: 'ne' } },
+  ]
+
+  const loungePuts: Put[] = [
+    { kind: 'rug', at: { i: 3.3, j: 3.2, face: 'ne' }, colors: { rug: 'pink', pattern: 'cream' }, options: { pattern: 'blossom' } },
+    { kind: 'corkboard', at: { i: 0, j: 1.0, z: 1.15, face: 'nw' } },
+    { kind: 'note-table', at: { i: 0, j: 0.9, face: 'nw' } },
+    on('guestbook', { i: 0.12, j: 1.18, z: 0.7, face: 'nw' }),
+    { kind: 'dresser', at: { i: 0, j: 3.2, face: 'nw' } },
+    on('record-player', { i: 0.05, j: 3.35, z: 1, face: 'nw' }),
+    on('photo-album', { i: 0.12, j: 4.08, z: 1, face: 'nw' }),
+    { kind: 'armchair', at: { i: 1.6, j: 5.8, face: 'ne' }, colors: { body: 'pink', legs: 'oak' } },
+    { kind: 'retro-tv', at: { i: 1.74, j: 7.9, face: 'sw' } },
+    { kind: OVERLORD_KIND, at: { i: 7.6, j: 0.8, face: 'ne' } },
+  ]
+
+  const patioPuts: Put[] = [
+    { kind: 'stepping-stones', at: { i: 3.8, j: 5.0, face: 'ne' } },
+    { kind: 'bench', at: { i: 3.4, j: 3.1, face: 'ne' } },
+    { kind: 'flower-bed', at: { i: 6.1, j: 0.25, face: 'ne' } },
+    { kind: 'fire-pit', at: { i: 6.3, j: 6.3, face: 'ne' } },
+    { kind: 'bush', at: { i: 0.8, j: 6.9, face: 'ne' } },
+    { kind: 'bush', at: { i: 7.6, j: 3.6, face: 'ne' } },
+  ]
+
+  const specs: Array<{ room: Room; puts: Put[] }> = [
+    { room: studyRoom, puts: studyPuts },
+    { room: bedroomRoom, puts: bedroomPuts },
+    { room: loungeRoom, puts: loungePuts },
+    { room: patioRoom, puts: patioPuts },
+  ]
+  const allRooms = specs.map((s) => s.room)
+  const gridW = ROOM * 2
+  const gridD = ROOM * 2
+  const free = Array.from({ length: gridW }, () => Array.from({ length: gridD }, () => true))
+
+  const materialized = specs.map(({ room, puts }) => {
+    const items = materializeItems(room.id, puts, kinds)
+    const oi = room.at[0] * ROOM
+    const oj = room.at[1] * ROOM
+    for (const item of items) {
+      const kind = kindOf(kinds, item)
+      if (!kind || kind.place === 'surface') continue
+      for (const [i, j] of footprint(kind, item)) {
+        const gi = oi + i
+        const gj = oj + j
+        if (gi >= 0 && gj >= 0 && gi < gridW && gj < gridD) free[gi][gj] = false
+      }
+    }
+    return { room, items }
+  })
+
+  const bed: Spot = { i: ROOM + 4.25, j: 0.9, face: 'se', act: 'think', z: 0.2 }
+  const dance: Spot = { i: 4.8, j: ROOM + 4.2, face: 'se', act: 'dance' }
+  const work: Spot[] = [
+    { i: 1.32, j: 1.5, face: 'ne', act: 'type' },
+    { i: 1.3, j: 4.1, face: 'nw', act: 'browse' },
+    { i: 4.1, j: 3.5, face: 'se', act: 'think' },
+  ]
+  const idle: Spot[] = [
+    // Study
+    { i: 1.32, j: 1.5, face: 'ne', act: 'look' },
+    { i: 1.3, j: 4.1, face: 'nw', act: 'look' },
+    { i: 1.3, j: 7.4, face: 'nw', act: 'look' },
+    { i: 4.1, j: 3.5, face: 'se', act: 'stretch' },
+    // Bedroom
+    { i: ROOM + 1.2, j: 1.4, face: 'ne', act: 'look' },
+    { i: ROOM + 4.5, j: 4.5, face: 'se', act: 'stretch' },
+    { i: ROOM + 6.8, j: 1.6, face: 'ne', act: 'look' },
+    // Lounge
+    { i: 1.3, j: ROOM + 1.5, face: 'nw', act: 'look' },
+    { i: 1.3, j: ROOM + 3.6, face: 'nw', act: 'bob' },
+    { i: 3.4, j: ROOM + 6.6, face: 'sw', act: 'look' },
+    { i: 4.8, j: ROOM + 4.2, face: 'se', act: 'stretch' },
+    { i: 7.0, j: ROOM + 1.8, face: 'ne', act: 'look' },
+    // Garden Patio
+    { i: ROOM + 4.3, j: ROOM + 4.2, face: 'se', act: 'stretch' },
+    { i: ROOM + 6.8, j: ROOM + 1.6, face: 'ne', act: 'look' },
+    { i: ROOM + 5.8, j: ROOM + 6.2, face: 'se', act: 'look' },
+  ]
+
+  return materialized.map(({ room, items }) => ({
+    id: room.id,
+    botId: bot.id,
+    theme: 'den' as Theme,
+    room,
+    edges: edgesFor(room, allRooms),
+    pitch: ROOM,
+    items,
+    bed,
+    work,
+    dance,
+    idle,
+    free,
+    gridW,
+    gridD,
+  }))
+}
+
 export function planOffice({ bots, kinds }: { bots: BotSnapshot[]; kinds: Record<string, Kind> }) {
-  const cols = Math.max(1, Math.ceil(Math.sqrt(bots.length)))
-  return orderBots(bots).map((snapshot, n) => planRoom({ snapshot, at: [n % cols, Math.floor(n / cols)], kinds }))
+  const ordered = orderBots(bots)
+  if (ordered.length === 1 && ordered[0].bot.id === 'hana') {
+    return planHouse({ snapshot: ordered[0], kinds })
+  }
+  const cols = Math.max(1, Math.ceil(Math.sqrt(ordered.length)))
+  return ordered.map((snapshot, n) => planRoom({ snapshot, at: [n % cols, Math.floor(n / cols)], kinds }))
 }

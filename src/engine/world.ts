@@ -89,11 +89,11 @@ export function slab(H: Hand, R: Rng, rm: Room, E: Edges = EDGES) {
   const top = H.tile(0, 0, w, d, 0)
   const se = H.faceJ(w, 0, d, -th, 0)
   const sw = H.faceI(0, d, w, -th, 0)
-  if (E.se === 'cut') {
+  if (E.se !== 'join') {
     H.fill(se, 'blue', 0.62)
     H.line(R, [se[0], se[1], se[2]], 'blue', 1, { tone: 0.85, amp: 0.25 })
   }
-  if (E.sw === 'cut') {
+  if (E.sw !== 'join') {
     H.fill(sw, 'blue', 0.4)
     H.line(R, [sw[0], sw[3], sw[2]], 'blue', 1, { tone: 0.85, amp: 0.25 })
   }
@@ -285,6 +285,38 @@ export function fence(H: Hand, R: Rng, rm: Room, side: Side) {
     boxAt(H, R, i, j, side === 'ne' ? 0.09 : 0.06, side === 'ne' ? 0.06 : 0.09, 0, 0.72, white, { shadow: false, lw: 0.7, fine: true })
   }
 }
+export function frontFence(H: Hand, R: Rng, rm: Room, side: 'se' | 'sw') {
+  const len = side === 'se' ? rm.d : rm.w
+  const white: Color = ['paper', 1]
+  if (side === 'se') {
+    for (const z of [0.22, 0.5]) boxAt(H, R, rm.w - 0.04, 0, 0.05, len, z, 0.07, white, { shadow: false, lw: 0.7, fine: true })
+    for (let p = 0.05; p <= len - 0.05; p += 0.45) {
+      boxAt(H, R, rm.w - 0.05, p, 0.06, 0.09, 0, 0.72, white, { shadow: false, lw: 0.7, fine: true })
+    }
+  } else {
+    for (const z of [0.22, 0.5]) boxAt(H, R, 0, rm.d - 0.04, len, 0.05, z, 0.07, white, { shadow: false, lw: 0.7, fine: true })
+    for (let p = 0.05; p <= len - 0.05; p += 0.45) {
+      boxAt(H, R, p, rm.d - 0.05, 0.09, 0.06, 0, 0.72, white, { shadow: false, lw: 0.7, fine: true })
+    }
+  }
+}
+export function edgesFor(rm: Room, all: Room[]): Edges {
+  const at = (ci: number, cj: number) => all.find((r) => r.at[0] === ci && r.at[1] === cj)
+  const [cx, cy] = rm.at
+  const nNe = at(cx, cy - 1)
+  const nNw = at(cx - 1, cy)
+  const nSe = at(cx + 1, cy)
+  const nSw = at(cx, cy + 1)
+  const outdoor = Boolean(rm.outdoor)
+  const ne: EdgeKind = nNe ? 'low' : outdoor ? 'fence' : 'wall'
+  const nw: EdgeKind = nNw ? 'low' : outdoor ? 'fence' : 'wall'
+  const se: EdgeKind = nSe ? 'join' : outdoor ? 'fence' : 'cut'
+  const sw: EdgeKind = nSw ? 'join' : outdoor ? 'fence' : 'cut'
+  const paint: Partial<Record<Side, Walls>> = {}
+  if (nNe?.walls) paint.ne = nNe.walls
+  if (nNw?.walls) paint.nw = nNw.walls
+  return { ne, nw, se, sw, paint: Object.keys(paint).length ? (paint as Record<Side, Walls>) : undefined }
+}
 
 // ---------------- boxes ----------------
 // A free-standing box: top, the +j face (half shade) and the +i face (full shade).
@@ -465,7 +497,7 @@ export function drawBulb(H: Hand, R: Rng, rm: Room, lit: boolean, E: Edges = EDG
 }
 
 // Where a room's card sits in the house, in world px.
-export const roomOrigin = (at: [number, number]): Vec => [isoX(at[0] * PITCH, at[1] * PITCH), isoY(at[0] * PITCH, at[1] * PITCH, 0)]
+export const roomOrigin = (at: [number, number], pitch = PITCH): Vec => [isoX(at[0] * pitch, at[1] * pitch), isoY(at[0] * pitch, at[1] * pitch, 0)]
 // The region a room's drawing can cover, in the room's own px.
 export function roomBounds(rm: Room) {
   const w = rm.w
