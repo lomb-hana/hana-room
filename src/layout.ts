@@ -314,6 +314,10 @@ export function planRoom({ snapshot, at, kinds }: { snapshot: BotSnapshot; at: [
   if (snapshot.automations.length) puts.push({ kind: 'calendar', at: { i: 0, j: 2.2, z: 1.3, face: 'nw' } })
   if (snapshot.automations.length) puts.push(on('alarm-clock', { i: 6.9, j: 5.75, z: 0, face: 'ne' }))
 
+  // Hana's solstice stone: a little Newgrange-style kerbstone with a roof-box slit on the floor by the window.
+  // Hana's room only; click it for the solstice sunbeam (see engine/solstice.ts).
+  if (bot.id === 'hana') puts.push({ kind: 'solstice-stone', at: { i: 0.12, j: 8.3, face: 'nw' } })
+
   // Hana's ceremonial crown on a pedestal, front right: click it for the Overlord campaign board.
   puts.push({ kind: OVERLORD_KIND, at: { i: 7.6, j: 2.6, face: 'ne' } })
 

@@ -99,6 +99,7 @@ textarea {
 #stage.is-lamp,
 #stage.is-octo,
 #stage.is-mittens,
+#stage.is-stone,
 #stage.is-overlord {
   cursor: pointer;
 }

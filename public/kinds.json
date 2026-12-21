@@ -13077,5 +13077,98 @@
       "r": 2,
       "b": 2
     }
+  },
+  "solstice-stone": {
+    "name": "solstice-stone",
+    "label": "solstice stone",
+    "place": "floor",
+    "size": [
+      0.42,
+      0.26
+    ],
+    "height": 0.36,
+    "colors": {
+      "stone": "silver",
+      "base": "grey",
+      "quartz": "white",
+      "slit": "brass"
+    },
+    "shapes": [
+      {
+        "box": [
+          0,
+          0,
+          0,
+          0.42,
+          0.26,
+          0.04
+        ],
+        "color": "base"
+      },
+      {
+        "box": [
+          0.03,
+          0.03,
+          0.04,
+          0.36,
+          0.2,
+          0.26
+        ],
+        "color": "stone"
+      },
+      {
+        "box": [
+          0.05,
+          0.1,
+          0.24,
+          0.32,
+          0.14,
+          0.05
+        ],
+        "color": "slit"
+      },
+      {
+        "ball": [
+          0.07,
+          0.22,
+          0.05,
+          0.035
+        ],
+        "color": "quartz"
+      },
+      {
+        "ball": [
+          0.15,
+          0.23,
+          0.05,
+          0.03
+        ],
+        "color": "quartz"
+      },
+      {
+        "ball": [
+          0.23,
+          0.22,
+          0.05,
+          0.035
+        ],
+        "color": "quartz"
+      },
+      {
+        "ball": [
+          0.31,
+          0.23,
+          0.05,
+          0.03
+        ],
+        "color": "quartz"
+      }
+    ],
+    "reach": {
+      "l": 2,
+      "t": 4,
+      "r": 2,
+      "b": 2
+    }
   }
 }

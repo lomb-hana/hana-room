@@ -26,6 +26,7 @@ import { OVERLORD_KIND } from '../engine/overlord.ts'
 import { WINDOW_KIND } from '../engine/window.ts'
 import { LAMP_KIND } from '../engine/lamp.ts'
 import { MITTENS_KIND } from '../engine/mittens.ts'
+import { STONE_KIND, drawSolsticeBeam } from '../engine/solstice.ts'
 import { drawMeteors, meteorLevel, type MeteorLevel } from '../engine/meteors.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
@@ -120,7 +121,8 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let octo = { at: -99, spook: false }
   let stockingPop = { at: -99, which: 0, coal: false }
   let tvHunt = { at: -99, n: 0 }
-  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND])
+  let solBeam = { at: -99, n: 0 }
+  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND, STONE_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
   const rooms = new Map<string, RoomEntry>()
@@ -310,6 +312,8 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
           drawPartyWindow(rainH, pane, Math.max(0, t - showT0), party, partyShow, prefersReducedMotion())
         }
       }
+      // Hana's solstice sunbeam, lying on the floor under the furniture.
+      if (R.plan.botId === 'hana' && solBeam.n > 0) drawSolsticeBeam(rainH, t - solBeam.at, prefersReducedMotion(), solBeam.n === 17)
       const boardItem = R.plan.items.find((it) => it.kind === 'corkboard')
       if (board && boardItem && kinds.corkboard) drawBoardPins(rainH, boardItem, kinds.corkboard, board)
       const adventItem = kinds[ADVENT_KIND] && R.plan.items.find((it) => it.kind === ADVENT_KIND)
@@ -538,6 +542,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-figure', hit?.item === FIGURE_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-lamp', hit?.item === LAMP_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-mittens', hit?.item === MITTENS_KIND && hit.botId === 'hana')
+    stage.classList.toggle('is-stone', hit?.item === STONE_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-overlord', hit?.item === OVERLORD_KIND)
     stage.classList.toggle('is-window', hit?.item === WINDOW_KIND)
   })
@@ -693,6 +698,10 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     },
     // A click on the octopus tank: Noodle flickers (spook: the nightmare click).
     // A shot at Hana's retro TV: the screen plays a tiny duck-hunt moment.
+    // A click on Hana's solstice stone: the golden beam crawls across the floor.
+    shineBeam(n: number) {
+      solBeam = { at: clock, n }
+    },
     shootTv(n: number) {
       tvHunt = { at: clock, n }
     },
