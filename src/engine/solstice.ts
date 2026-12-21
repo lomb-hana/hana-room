@@ -72,9 +72,10 @@ export function stoneLine(n: number, now: Date = new Date()): string {
 
 export const BEAM_S = 6
 
-// The beam's path on the floor: from just inside the window (nw wall, around j 7.4) across the floor.
-const A: [number, number] = [0.35, 8.15]
-const B: [number, number] = [3.3, 8.55]
+// The beam's path on the floor: from just inside the window (nw wall, around j 7.4) to the stone, which sits
+// just past the gifts, clear of the Study/Lounge low divider.
+const A: [number, number] = [0.35, 7.45]
+const B: [number, number] = [2.3, 6.95]
 const HALF_W = 0.11
 
 // since: seconds since the last click (negative or big if none).

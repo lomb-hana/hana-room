@@ -481,7 +481,8 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     { kind: 'bench-plant', at: { i: 0, j: 5.2, face: 'nw' } },
     { kind: 'christmas-tree', at: { i: 0, j: 6.2, face: 'nw' } },
     { kind: 'gift-pile', at: { i: 1.3, j: 6.55, face: 'nw' } },
-    { kind: 'solstice-stone', at: { i: 0.12, j: 8.3, face: 'nw' } },
+    // Pulled in from the Study/Lounge low divider (was j 8.3) so the box and its shadow sit clear of the wall.
+    { kind: 'solstice-stone', at: { i: 2.25, j: 6.7, face: 'nw' } },
   ]
 
   const bedroomPuts: Put[] = [
@@ -490,7 +491,8 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     { kind: 'bot-bed', at: { i: 3.6, j: 0.25, face: 'ne' }, colors: { base: 'oak', cushion: 'blush', pillow: 'cream', blanket: 'pink' } },
     { kind: 'side-table', at: { i: 5.25, j: 0.15, face: 'ne' }, colors: { top: 'oak', stem: 'walnut' } },
     on('alarm-clock', { i: 5.45, j: 0.35, z: 0.63, face: 'ne' }),
-    { kind: 'snake-plant', at: { i: 7.8, j: 7.6, face: 'ne' } },
+    // Pulled back from the Bedroom/Patio low divider (was j 7.6) so the pot sits clear of the wall.
+    { kind: 'snake-plant', at: { i: 7.8, j: 6.0, face: 'ne' } },
     { kind: 'stockings', at: { i: 2.2, j: 0, z: 1.6, face: 'ne' } },
     { kind: 'mittens', at: { i: 3.55, j: 0, z: 1.55, face: 'ne' } },
     { kind: 'wreath', at: { i: 4.5, j: 0, z: 1.48, face: 'ne' } },
@@ -506,7 +508,8 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     on('photo-album', { i: 0.12, j: 4.08, z: 1, face: 'nw' }),
     { kind: 'armchair', at: { i: 1.6, j: 5.8, face: 'ne' }, colors: { body: 'pink', legs: 'oak' } },
     { kind: 'retro-tv', at: { i: 1.74, j: 7.9, face: 'sw' } },
-    { kind: OVERLORD_KIND, at: { i: 7.6, j: 0.8, face: 'ne' } },
+    // Pulled back from the Lounge/Patio low divider (was i 7.6) so the pedestal base sits clear of the wall.
+    { kind: OVERLORD_KIND, at: { i: 6.2, j: 2.4, face: 'ne' } },
   ]
 
   const patioPuts: Put[] = [
