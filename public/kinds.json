@@ -13208,5 +13208,83 @@
       "r": 5,
       "b": 5
     }
+  },
+  "pitch-drop": {
+    "name": "pitch-drop",
+    "label": "pitch drop experiment",
+    "place": "surface",
+    "size": [
+      0.32,
+      0.28
+    ],
+    "height": 0.44,
+    "colors": {
+      "base": "walnut",
+      "stand": "brass",
+      "glass": "glass"
+    },
+    "shapes": [
+      {
+        "box": [
+          0,
+          0,
+          0,
+          0.32,
+          0.28,
+          0.04
+        ],
+        "color": "base"
+      },
+      {
+        "box": [
+          0.04,
+          0.04,
+          0.04,
+          0.04,
+          0.04,
+          0.38
+        ],
+        "color": "stand"
+      },
+      {
+        "box": [
+          0.06,
+          0.06,
+          0.28,
+          0.14,
+          0.04,
+          0.03
+        ],
+        "color": "stand"
+      },
+      {
+        "box": [
+          0.08,
+          0.06,
+          0.04,
+          0.16,
+          0.16,
+          0.13
+        ],
+        "color": "glass"
+      },
+      {
+        "box": [
+          0.07,
+          0.05,
+          0.25,
+          0.18,
+          0.18,
+          0.12
+        ],
+        "color": "glass"
+      }
+    ],
+    "reach": {
+      "l": 2,
+      "t": 6,
+      "r": 2,
+      "b": 2
+    }
   }
 }

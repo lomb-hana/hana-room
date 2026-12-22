@@ -37,6 +37,7 @@ import { LAMP_KIND, lampLine } from './engine/lamp.ts'
 import { OCTO_KIND, octoLine } from './engine/octo.ts'
 import { MITTENS_KIND, mittensLine } from './engine/mittens.ts'
 import { STONE_KIND, stoneLine } from './engine/solstice.ts'
+import { PITCH_KIND, pitchLine } from './engine/pitch.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -106,6 +107,7 @@ let octoClicks = 0
 let mittenClicks = 0
 // Clicks on Hana's solstice stone this visit; the 17th is the beam being done for the year.
 let stoneClicks = 0
+let pitchClicks = 0
 let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
@@ -201,6 +203,13 @@ const viewer = createViewer({
       sound.play('tap', { pitch: stoneClicks === 17 ? -5 : stoneClicks % 4 === 0 ? 9 : 3 + (stoneClicks % 3) })
       viewer.shineBeam(stoneClicks)
       hud.toast(stoneLine(stoneClicks))
+      return
+    }
+    if (pick?.item === PITCH_KIND && pick.botId === HANA_ID) {
+      pitchClicks += 1
+      sound.play('tap', { pitch: pitchClicks === 10 ? 12 : pitchClicks % 4 === 0 ? 8 : 1 + (pitchClicks % 3) })
+      viewer.pokePitch(pitchClicks === 10)
+      hud.toast(pitchLine(pitchClicks))
       return
     }
     if (pick?.item === MITTENS_KIND && pick.botId === HANA_ID) {

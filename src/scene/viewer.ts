@@ -27,6 +27,7 @@ import { WINDOW_KIND } from '../engine/window.ts'
 import { LAMP_KIND } from '../engine/lamp.ts'
 import { MITTENS_KIND } from '../engine/mittens.ts'
 import { STONE_KIND, drawSolsticeBeam } from '../engine/solstice.ts'
+import { PITCH_KIND, drawPitchDrop } from '../engine/pitch.ts'
 import { drawMeteors, meteorLevel, type MeteorLevel } from '../engine/meteors.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
@@ -122,7 +123,8 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let stockingPop = { at: -99, which: 0, coal: false }
   let tvHunt = { at: -99, n: 0 }
   let solBeam = { at: -99, n: 0 }
-  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND, STONE_KIND])
+  let pitch = { at: -99, dropped: false }
+  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND, STONE_KIND, PITCH_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
   const rooms = new Map<string, RoomEntry>()
@@ -424,6 +426,12 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
         drawOcto(mkHand(ctx, { seed: 13, fine: true }), th.it!, kinds[th.it!.kind], t, t - octo.at, octo.spook, prefersReducedMotion())
         ctx.restore()
       }
+      if (th.it!.kind === PITCH_KIND) {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        drawPitchDrop(mkHand(ctx, { seed: 15, fine: true }), th.it!, kinds[th.it!.kind], t, t - pitch.at, pitch.dropped, prefersReducedMotion())
+        ctx.restore()
+      }
       if (th.it!.kind === GLOBE_KIND) {
         ctx.save()
         ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
@@ -619,6 +627,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-lamp', hit?.item === LAMP_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-mittens', hit?.item === MITTENS_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-stone', hit?.item === STONE_KIND && hit.botId === 'hana')
+    stage.classList.toggle('is-pitch', hit?.item === PITCH_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-overlord', hit?.item === OVERLORD_KIND)
     stage.classList.toggle('is-window', hit?.item === WINDOW_KIND)
   })
@@ -788,6 +797,9 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     },
     pokeOcto(spook = false) {
       octo = { at: clock, spook }
+    },
+    pokePitch(dropped = false) {
+      pitch = { at: clock, dropped: pitch.dropped || dropped }
     },
     // A shake of the snow globe; `blizzard` piles on extra flakes.
     shakeGlobe(blizzard = false) {

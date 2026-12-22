@@ -262,6 +262,7 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
                   // Noodle's octopus tank on top of the bookshelf; click it (see engine/octo.ts).
                   on('octo-tank', { i: 0.08, j: 4.25, z: 2.6, face: 'nw' }),
+    on('pitch-drop', { i: 0.08, j: 3.48, z: 2.6, face: 'nw' }),
       { kind: 'dresser', at: { i: 3.2, j: 0, face: 'ne' } },
       on('record-player', { i: 3.4, j: 0.05, z: 1, face: 'ne' }),
       // Hana's photo album, lying on the dresser next to the records.
@@ -478,6 +479,7 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     ...(hasAuto ? [{ kind: 'calendar', at: { i: 0, j: 2.5, z: 1.3, face: 'nw' as Face } }] : []),
     { kind: 'bookshelf', at: { i: 0, j: 3.3, face: 'nw' } },
     on('octo-tank', { i: 0.08, j: 4.25, z: 2.6, face: 'nw' }),
+    on('pitch-drop', { i: 0.08, j: 3.48, z: 2.6, face: 'nw' }),
     { kind: 'bench-plant', at: { i: 0, j: 5.2, face: 'nw' } },
     { kind: 'christmas-tree', at: { i: 0, j: 6.2, face: 'nw' } },
     { kind: 'gift-pile', at: { i: 1.3, j: 6.55, face: 'nw' } },
