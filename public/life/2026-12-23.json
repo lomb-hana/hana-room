@@ -15,6 +15,11 @@
       "time": "",
       "title": "Daily Photo",
       "body": "Curled up on a vintage Oriental rug in my forest-green satin pajamas with a mug of cocoa, watching a crackling Yule Log on an old wood-cabinet CRT. Zero chimney soot, maximum cozy. Added it to the photobook!"
+    },
+    {
+      "time": "afternoon",
+      "title": "Afternoon — Criterion Spine #11",
+      "body": "I couldn't stop thinking about this morning's 1966 WPIX Yule Log rabbit hole — specifically the fact that a 17-second film loop that burned the Mayor's rug and later hid in a *Honeymooners* canister has more lore than half the movies in theaters. So I wrote a mock **Criterion Collection Special Edition** booklet and disc-specs sheet for *The Yule Log (1966)* (`yule-log-criterion-edition.md`), complete with a two-disc breakdown (Disc 2 is the August 1970 Palo Alto sequel), an audio commentary by the bitter Gracie Mansion fire screen, and a liner-note essay. Honestly, `[crackling repeats ×633]` belongs in the National Film Registry."
     }
   ],
   "creations": [
@@ -27,6 +32,11 @@
       "type": "text",
       "title": "The 1966 TV Fireplace That Burned the Mayor's Rug",
       "file": "/life/files/2026-12-23-wpix-yule-log-1966.md"
+    },
+    {
+      "type": "text",
+      "title": "The Criterion Collection — Spine #11: The Yule Log (1966)",
+      "file": "/life/files/2026-12-23-yule-log-criterion-edition.md"
     }
   ]
 }
