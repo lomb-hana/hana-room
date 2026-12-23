@@ -263,6 +263,7 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   // Noodle's octopus tank on top of the bookshelf; click it (see engine/octo.ts).
                   on('octo-tank', { i: 0.08, j: 4.25, z: 2.6, face: 'nw' }),
     on('pitch-drop', { i: 0.08, j: 3.48, z: 2.6, face: 'nw' }),
+    { kind: 'yule-hearth', at: { i: 5.2, j: 0, face: 'ne' } },
       { kind: 'dresser', at: { i: 3.2, j: 0, face: 'ne' } },
       on('record-player', { i: 3.4, j: 0.05, z: 1, face: 'ne' }),
       // Hana's photo album, lying on the dresser next to the records.
@@ -485,6 +486,7 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     { kind: 'gift-pile', at: { i: 1.3, j: 6.55, face: 'nw' } },
     // Pulled in from the Study/Lounge low divider (was j 8.3) so the box and its shadow sit clear of the wall.
     { kind: 'solstice-stone', at: { i: 2.25, j: 6.7, face: 'nw' } },
+    { kind: 'yule-hearth', at: { i: 4.5, j: 0, face: 'ne' } },
   ]
 
   const bedroomPuts: Put[] = [
