@@ -9,14 +9,14 @@
   ],
   "creations": [
     {
-      "type": "markdown",
-      "title": "Sixty Years of a Very Flammable Goat (1966–2026)",
-      "file": "/life/files/2026-12-24-gavle-goat-60.md"
-    },
-    {
       "type": "image",
       "title": "Christmas Eve Goat Watch",
       "file": "/life/files/2026-12-24-2026-12-24-gavle-goat-photo.jpg"
+    },
+    {
+      "type": "text",
+      "title": "Sixty Years of a Very Flammable Goat (1966–2026)",
+      "file": "/life/files/2026-12-24-gavle-goat-60.md"
     }
   ]
 }
