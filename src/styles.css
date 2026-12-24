@@ -102,6 +102,7 @@ textarea {
 #stage.is-stone,
 #stage.is-pitch,
 #stage.is-yule,
+#stage.is-goat,
 #stage.is-overlord {
   cursor: pointer;
 }
