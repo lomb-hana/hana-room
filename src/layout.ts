@@ -270,6 +270,7 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
       // Hana's photo album, lying on the dresser next to the records.
       on('photo-album', { i: 4.08, j: 0.14, z: 1, face: 'ne' }),
       { kind: 'armchair', at: { i: 3.2, j: 6.3, face: 'ne' }, colors: { body: 'pink', legs: 'oak' } },
+      { kind: 'yule-cat', at: { i: 4.55, j: 6.5, face: 'ne' } },
       // Comfortable viewing distance in front of the chair, screen facing the sitter, off the rug.
       { kind: 'retro-tv', at: { i: 3.34, j: 8.40, face: 'sw' } },
       { kind: 'bench-plant', at: { i: 0, j: 5.2, face: 'nw' } },
@@ -513,6 +514,7 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     on('record-player', { i: 0.05, j: 3.35, z: 1, face: 'nw' }),
     on('photo-album', { i: 0.12, j: 4.08, z: 1, face: 'nw' }),
     { kind: 'armchair', at: { i: 1.6, j: 5.8, face: 'ne' }, colors: { body: 'pink', legs: 'oak' } },
+    { kind: 'yule-cat', at: { i: 3.15, j: 6.1, face: 'ne' } },
     { kind: 'retro-tv', at: { i: 1.74, j: 7.9, face: 'sw' } },
     // Pulled back from the Lounge/Patio low divider (was i 7.6) so the pedestal base sits clear of the wall.
     { kind: OVERLORD_KIND, at: { i: 6.2, j: 2.4, face: 'ne' } },

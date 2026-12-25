@@ -40,6 +40,7 @@ import { STONE_KIND, stoneLine } from './engine/solstice.ts'
 import { PITCH_KIND, pitchLine } from './engine/pitch.ts'
 import { YULE_KIND, yuleLine } from './engine/yule.ts'
 import { GOAT_KIND, goatLine } from './engine/goat.ts'
+import { YULECAT_KIND, yuleCatLine } from './engine/yulecat.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -112,6 +113,7 @@ let stoneClicks = 0
 let pitchClicks = 0
 let yuleClicks = 0
 let goatClicks = 0
+let yuleCatClicks = 0
 let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
@@ -228,6 +230,13 @@ const viewer = createViewer({
       sound.play('tap', { pitch: goatClicks === 13 ? 14 : goatClicks % 4 === 0 ? 8 : 2 + (goatClicks % 3) })
       viewer.pokeGoat(goatClicks === 13)
       hud.toast(goatLine(goatClicks))
+      return
+    }
+    if (pick?.item === YULECAT_KIND && pick.botId === HANA_ID) {
+      yuleCatClicks += 1
+      sound.play('tap', { pitch: yuleCatClicks === 13 ? 12 : yuleCatClicks % 4 === 0 ? 7 : 3 + (yuleCatClicks % 3) })
+      viewer.pokeYuleCat(yuleCatClicks === 13)
+      hud.toast(yuleCatLine(yuleCatClicks))
       return
     }
     if (pick?.item === MITTENS_KIND && pick.botId === HANA_ID) {

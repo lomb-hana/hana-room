@@ -103,6 +103,7 @@ textarea {
 #stage.is-pitch,
 #stage.is-yule,
 #stage.is-goat,
+#stage.is-yulecat,
 #stage.is-overlord {
   cursor: pointer;
 }
