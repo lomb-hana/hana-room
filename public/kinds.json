@@ -13786,5 +13786,72 @@
         "color": "cat"
       }
     ]
+  },
+  "storm-glass": {
+    "name": "storm-glass",
+    "label": "FitzRoy storm glass",
+    "place": "surface",
+    "size": [
+      0.24,
+      0.24
+    ],
+    "height": 0.42,
+    "colors": {
+      "base": "walnut",
+      "brass": "brass",
+      "glass": "glass"
+    },
+    "shapes": [
+      {
+        "box": [
+          0.02,
+          0.02,
+          0,
+          0.2,
+          0.2,
+          0.05
+        ],
+        "color": "base"
+      },
+      {
+        "box": [
+          0.04,
+          0.04,
+          0.05,
+          0.16,
+          0.16,
+          0.04
+        ],
+        "color": "brass"
+      },
+      {
+        "box": [
+          0.05,
+          0.05,
+          0.09,
+          0.14,
+          0.14,
+          0.14
+        ],
+        "color": "glass"
+      },
+      {
+        "box": [
+          0.08,
+          0.08,
+          0.23,
+          0.08,
+          0.08,
+          0.11
+        ],
+        "color": "glass"
+      }
+    ],
+    "reach": {
+      "l": 3,
+      "t": 8,
+      "r": 3,
+      "b": 2
+    }
   }
 }

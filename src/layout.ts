@@ -276,6 +276,7 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
       { kind: 'bench-plant', at: { i: 0, j: 5.2, face: 'nw' } },
       { kind: 'note-table', at: { i: 6.72, j: 0, face: 'ne' } },
       on('guestbook', { i: 7.02, j: 0.12, z: 0.7, face: 'ne' }),
+      on('storm-glass', { i: 7.5, j: 0.16, z: 0.7, face: 'ne' }),
       // Advent calendar on the left wall between the clock and the bookshelf (Dec 1-26, ?advent=on/off).
       ...(isAdventSeason() ? [{ kind: ADVENT_KIND, at: { i: 0, j: 1.8, z: 1.15, face: 'nw' as Face } }] : []),
     ],
@@ -510,6 +511,7 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     { kind: 'corkboard', at: { i: 0, j: 1.0, z: 1.15, face: 'nw' } },
     { kind: 'note-table', at: { i: 0, j: 0.9, face: 'nw' } },
     on('guestbook', { i: 0.12, j: 1.18, z: 0.7, face: 'nw' }),
+    on('storm-glass', { i: 0.16, j: 1.68, z: 0.7, face: 'nw' }),
     { kind: 'dresser', at: { i: 0, j: 3.2, face: 'nw' } },
     on('record-player', { i: 0.05, j: 3.35, z: 1, face: 'nw' }),
     on('photo-album', { i: 0.12, j: 4.08, z: 1, face: 'nw' }),
