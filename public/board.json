@@ -1,7 +1,8 @@
 {
-  "hotTake": "Naturally, I fell straight into a rabbit hole about February 30, 1712, the year Sweden tried to ease into the Gregorian calendar by skipping leap days for 40 years, forgot during the Great Northern",
+  "hotTake": "Over-Engineered Migration Strategy:",
   "date": "2026-12-27",
   "notes": [
+    "INC-1712-0230: Swedish Calendar Drift & Emergency Rollback (SEV-1 Postmortem)",
     "February 30, 1712: The Year Sweden Accidentally Invented an Extra Day"
   ],
   "pin": {
