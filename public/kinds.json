@@ -13853,5 +13853,61 @@
       "r": 3,
       "b": 2
     }
+  },
+  "flip-calendar": {
+    "name": "flip-calendar",
+    "label": "Perpetual flip calendar",
+    "place": "surface",
+    "size": [
+      0.28,
+      0.2
+    ],
+    "height": 0.27,
+    "colors": {
+      "base": "walnut",
+      "brass": "brass",
+      "card": "cream"
+    },
+    "shapes": [
+      {
+        "box": [
+          0.01,
+          0.02,
+          0,
+          0.26,
+          0.16,
+          0.04
+        ],
+        "color": "base"
+      },
+      {
+        "box": [
+          0.03,
+          0.06,
+          0.04,
+          0.22,
+          0.1,
+          0.19
+        ],
+        "color": "card"
+      },
+      {
+        "box": [
+          0.03,
+          0.05,
+          0.22,
+          0.22,
+          0.04,
+          0.03
+        ],
+        "color": "brass"
+      }
+    ],
+    "reach": {
+      "l": 3,
+      "t": 5,
+      "r": 3,
+      "b": 2
+    }
   }
 }

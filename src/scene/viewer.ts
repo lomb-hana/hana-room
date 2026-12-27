@@ -32,6 +32,7 @@ import { YULE_KIND, drawYuleHearth } from '../engine/yule.ts'
 import { GOAT_KIND, drawGavleGoat } from '../engine/goat.ts'
 import { YULECAT_KIND, drawYuleCat } from '../engine/yulecat.ts'
 import { STORMGLASS_KIND, drawStormGlass } from '../engine/stormglass.ts'
+import { FLIPCAL_KIND, drawFlipCalendar } from '../engine/flipcal.ts'
 import { drawMeteors, meteorLevel, type MeteorLevel } from '../engine/meteors.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
@@ -132,7 +133,8 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let goat = { at: -99, misted: false }
   let yuleCat = { at: -99, purring: false }
   let stormGlass = { at: -99, swirled: false }
-  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND, STONE_KIND, PITCH_KIND, YULE_KIND, GOAT_KIND, YULECAT_KIND, STORMGLASS_KIND])
+  let flipCal = { at: -99, feb30: false }
+  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND, STONE_KIND, PITCH_KIND, YULE_KIND, GOAT_KIND, YULECAT_KIND, STORMGLASS_KIND, FLIPCAL_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
   const rooms = new Map<string, RoomEntry>()
@@ -464,6 +466,12 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
         drawStormGlass(mkHand(ctx, { seed: 26, fine: true }), th.it!, kinds[th.it!.kind], t, t - stormGlass.at, sky.tempC, stormGlass.swirled, prefersReducedMotion())
         ctx.restore()
       }
+      if (th.it!.kind === FLIPCAL_KIND) {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        drawFlipCalendar(mkHand(ctx, { seed: 27, fine: true }), th.it!, kinds[th.it!.kind], t, t - flipCal.at, flipCal.feb30, prefersReducedMotion())
+        ctx.restore()
+      }
       if (th.it!.kind === GLOBE_KIND) {
         ctx.save()
         ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
@@ -664,6 +672,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-goat', hit?.item === GOAT_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-yulecat', hit?.item === YULECAT_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-stormglass', hit?.item === STORMGLASS_KIND && hit.botId === 'hana')
+    stage.classList.toggle('is-flipcal', hit?.item === FLIPCAL_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-overlord', hit?.item === OVERLORD_KIND)
     stage.classList.toggle('is-window', hit?.item === WINDOW_KIND)
   })
@@ -848,6 +857,9 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     },
     shakeStormGlass(swirled = false) {
       stormGlass = { at: clock, swirled: stormGlass.swirled || swirled }
+    },
+    flipCalendar(feb30 = false) {
+      flipCal = { at: clock, feb30: flipCal.feb30 || feb30 }
     },
     // A shake of the snow globe; `blizzard` piles on extra flakes.
     shakeGlobe(blizzard = false) {

@@ -241,6 +241,7 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
     things: [
       desk({ i: 0.6, j: 0, face: 'ne' }, 'oak'),
       on('crt-pc', { i: 0.72, j: 0.08, z: 0.86, face: 'ne' }),
+      on('flip-calendar', { i: 1.22, j: 0.72, z: 0.86, face: 'ne' }),
       on('table-lamp', { i: 2.12, j: 0.32, z: 0.86, face: 'ne' }),
       // Hana's cozy mug, front corner of the desk beside the lamp; click to refill.
             on('cozy-mug', { i: 2.3, j: 0.73, z: 0.86, face: 'ne' }),
@@ -472,6 +473,7 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     { kind: 'rug', at: { i: 2.6, j: 2.5, face: 'ne' }, colors: { rug: 'pink', pattern: 'cream' }, options: { pattern: 'blossom' } },
     desk({ i: 0.6, j: 0, face: 'ne' }, 'oak'),
     on('crt-pc', { i: 0.72, j: 0.08, z: 0.86, face: 'ne' }),
+    on('flip-calendar', { i: 1.22, j: 0.72, z: 0.86, face: 'ne' }),
     on('table-lamp', { i: 2.12, j: 0.32, z: 0.86, face: 'ne' }),
     on('cozy-mug', { i: 2.3, j: 0.73, z: 0.86, face: 'ne' }),
     on('cactus', { i: 1.95, j: 0.65, z: 0.86, face: 'ne' }),

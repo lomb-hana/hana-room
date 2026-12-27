@@ -42,6 +42,7 @@ import { YULE_KIND, yuleLine } from './engine/yule.ts'
 import { GOAT_KIND, goatLine } from './engine/goat.ts'
 import { YULECAT_KIND, yuleCatLine } from './engine/yulecat.ts'
 import { STORMGLASS_KIND, stormGlassLine } from './engine/stormglass.ts'
+import { FLIPCAL_KIND, flipCalLine } from './engine/flipcal.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -116,6 +117,7 @@ let yuleClicks = 0
 let goatClicks = 0
 let yuleCatClicks = 0
 let stormGlassClicks = 0
+let flipCalClicks = 0
 let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
@@ -246,6 +248,13 @@ const viewer = createViewer({
       sound.play('tap', { pitch: stormGlassClicks === 12 ? 13 : stormGlassClicks === 1 || stormGlassClicks === 9 ? 10 : stormGlassClicks % 4 === 0 ? 7 : 4 + (stormGlassClicks % 3) })
       viewer.shakeStormGlass(stormGlassClicks === 12)
       hud.toast(stormGlassLine(stormGlassClicks, sky.tempC))
+      return
+    }
+    if (pick?.item === FLIPCAL_KIND && pick.botId === HANA_ID) {
+      flipCalClicks += 1
+      sound.play('tap', { pitch: flipCalClicks === 12 ? 14 : flipCalClicks === 1 || flipCalClicks === 9 ? 9 : flipCalClicks % 4 === 0 ? 6 : 3 + (flipCalClicks % 3) })
+      viewer.flipCalendar(flipCalClicks === 12)
+      hud.toast(flipCalLine(flipCalClicks))
       return
     }
     if (pick?.item === MITTENS_KIND && pick.botId === HANA_ID) {
