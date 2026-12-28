@@ -265,6 +265,7 @@ function themeDef(theme: Theme, R: () => number): ThemeDef {
                   on('octo-tank', { i: 0.08, j: 4.25, z: 2.6, face: 'nw' }),
     on('pitch-drop', { i: 0.08, j: 3.48, z: 2.6, face: 'nw' }),
     { kind: 'yule-hearth', at: { i: 5.2, j: 0, face: 'ne' } },
+    on('lava-lamp', { i: 6.22, j: 0.16, z: 1.15, face: 'ne' }),
     { kind: 'gavle-goat', at: { i: 1.55, j: 5.55, face: 'nw' } },
       { kind: 'dresser', at: { i: 3.2, j: 0, face: 'ne' } },
       on('record-player', { i: 3.4, j: 0.05, z: 1, face: 'ne' }),
