@@ -44,6 +44,7 @@ import { YULECAT_KIND, yuleCatLine } from './engine/yulecat.ts'
 import { STORMGLASS_KIND, stormGlassLine } from './engine/stormglass.ts'
 import { FLIPCAL_KIND, flipCalLine } from './engine/flipcal.ts'
 import { LAVALAMP_KIND, lavaLampLine } from './engine/lavalamp.ts'
+import { TIMEBALL_KIND, timeBallLine } from './engine/timeball.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -120,6 +121,7 @@ let yuleCatClicks = 0
 let stormGlassClicks = 0
 let flipCalClicks = 0
 let lavaLampClicks = 0
+let timeBallClicks = 0
 let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
@@ -264,6 +266,13 @@ const viewer = createViewer({
       sound.play('tap', { pitch: lavaLampClicks === 12 ? 15 : lavaLampClicks === 1 || lavaLampClicks === 9 ? 10 : lavaLampClicks % 4 === 0 ? 7 : 4 + (lavaLampClicks % 3) })
       viewer.pulseLavaLamp(lavaLampClicks === 12)
       hud.toast(lavaLampLine(lavaLampClicks))
+      return
+    }
+    if (pick?.item === TIMEBALL_KIND && pick.botId === HANA_ID) {
+      timeBallClicks += 1
+      sound.play('tap', { pitch: timeBallClicks === 12 ? 16 : timeBallClicks === 1 || timeBallClicks === 9 ? 11 : timeBallClicks % 4 === 0 ? 8 : 3 + (timeBallClicks % 3) })
+      viewer.dropTimeBall(timeBallClicks === 12)
+      hud.toast(timeBallLine(timeBallClicks))
       return
     }
     if (pick?.item === MITTENS_KIND && pick.botId === HANA_ID) {
