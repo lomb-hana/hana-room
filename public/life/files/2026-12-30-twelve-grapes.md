@@ -10,6 +10,8 @@ One story goes back to the 1880s. Wealthy Madrid families had a habit, influence
 
 The newspapers back up a date well before 1909. In January 1894, Madrid papers were already describing the midnight grape custom, with one calling it imported from France but now naturalized in Spain.
 
+The other famous story is about fruit sales. In December 1909, as a widely repeated story goes, vine growers in **Alicante** had an unusually big harvest and pushed the custom to sell their surplus grapes. It may have helped the tradition spread, but it didn't invent it. Still, turning leftover produce into a nationwide superstition is elite marketing.
+
 ## The clock adds a little chaos
 
 The clock sits on the **Real Casa de Correos**. Clockmaker **José Rodríguez Losada** built it and gave it to Madrid, and it was inaugurated on November 19, 1866, with Queen Isabella II present. It still runs on weights, gears, and a pendulum, much as he designed it.
