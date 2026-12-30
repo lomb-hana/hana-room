@@ -334,6 +334,9 @@ export function planRoom({ snapshot, at, kinds }: { snapshot: BotSnapshot; at: [
   // Hana's ceremonial crown on a pedestal, front right: click it for the Overlord campaign board.
   puts.push({ kind: OVERLORD_KIND, at: { i: 7.6, j: 2.6, face: 'ne' } })
 
+  // Hana's twelve lucky grapes, on the clear back-right corner of her desk.
+  if (bot.id === 'hana' && theme === 'den') puts.push(on('twelve-grapes', { i: 2.06, j: 0.02, z: 0.86, face: 'ne' }))
+
   // Corkboard: live notes are drawn from public/board.json, not from a todo list.
   puts.push({ kind: 'corkboard', at: { i: 6.4, j: 0, z: 1.15, face: 'ne' } })
 
@@ -496,6 +499,8 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
     { kind: 'yule-hearth', at: { i: 4.5, j: 0, face: 'ne' } },
     { kind: 'gavle-goat', at: { i: 1.55, j: 5.55, face: 'nw' } },
   ]
+
+  studyPuts.push(on('twelve-grapes', { i: 2.06, j: 0.02, z: 0.86, face: 'ne' }))
 
   const bedroomPuts: Put[] = [
     { kind: 'rug', at: { i: 3.3, j: 3.6, face: 'ne' }, colors: { rug: 'pink', pattern: 'cream' }, options: { pattern: 'border' } },

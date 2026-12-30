@@ -24,6 +24,7 @@ const between = ([lo, hi]: [number, number]) => lo + Math.random() * (hi - lo)
 export function createSound() {
   let ctx: AudioContext | null = null
   let out: GainNode | null = null
+  let chimeBus: GainNode | null = null
   let muted = localStorage.getItem(MUTED_KEY) === '1'
   const buffers = new Map<Cue, AudioBuffer>()
   let typists = 0
@@ -45,6 +46,9 @@ export function createSound() {
     if (!ctx) {
       ctx = new AudioContext()
       out = ctx.createGain()
+      chimeBus = ctx.createGain()
+      chimeBus.gain.value = muted ? 0 : 1
+      chimeBus.connect(out)
       out.gain.value = muted ? 0 : MASTER
       out.connect(ctx.destination)
       void load(ctx)
@@ -78,8 +82,33 @@ export function createSound() {
     typingTimer = window.setTimeout(typeBurst, at + between(PAUSE_MS) / Math.min(2, typists))
   }
 
+  // Soft synthesized bell chimes for the twelve-grapes dish; follows the same mute switch.
+  function chime(step: number, finale = false) {
+    if (muted || !ctx || !out || ctx.state !== 'running') return
+    const context = ctx
+    const notes = finale
+      ? [784, 659.25, 784, 1046.5]
+      : [523.25 * 2 ** (((step - 1) % 12) / 12)]
+    notes.forEach((freq, n) => {
+      const start = context.currentTime + n * 0.42
+      for (const [mult, level] of [[1, 0.11], [2.01, 0.035], [2.76, 0.018]]) {
+        const osc = context.createOscillator()
+        const gain = context.createGain()
+        osc.type = 'sine'
+        osc.frequency.value = freq * mult
+        gain.gain.setValueAtTime(0.0001, start)
+        gain.gain.exponentialRampToValueAtTime(level, start + 0.012)
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.25)
+        osc.connect(gain).connect(chimeBus!)
+        osc.start(start)
+        osc.stop(start + 1.3)
+      }
+    })
+  }
+
   return {
     play,
+    chime,
     // How many bots are typing right now; 0 stops the keystrokes.
     setTypists(count: number) {
       typists = count
@@ -89,6 +118,7 @@ export function createSound() {
     toggle() {
       muted = !muted
       localStorage.setItem(MUTED_KEY, muted ? '1' : '0')
+      if (chimeBus) chimeBus.gain.value = muted ? 0 : 1
       if (out && ctx) out.gain.setTargetAtTime(muted ? 0 : MASTER, ctx.currentTime, 0.05)
       if (!muted) play('tap')
       return muted

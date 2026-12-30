@@ -13921,5 +13921,23 @@
       "r": 5,
       "b": 2
     }
+  },
+  "twelve-grapes": {
+    "name": "twelve-grapes",
+    "label": "Hana's Twelve Grapes",
+    "place": "surface",
+    "size": [
+      0.5,
+      0.28
+    ],
+    "height": 0.28,
+    "colors": {},
+    "shapes": [],
+    "reach": {
+      "l": 3,
+      "t": 4,
+      "r": 3,
+      "b": 3
+    }
   }
 }
