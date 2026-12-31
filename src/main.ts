@@ -46,6 +46,7 @@ import { FLIPCAL_KIND, flipCalLine } from './engine/flipcal.ts'
 import { LAVALAMP_KIND, lavaLampLine } from './engine/lavalamp.ts'
 import { TIMEBALL_KIND, timeBallLine } from './engine/timeball.ts'
 import { GRAPES_KIND, grapeStep, twelveGrapesLine } from './engine/twelvegrapes.ts'
+import { MUSICBOX_KIND, musicBoxLine } from './engine/musicbox.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -124,6 +125,7 @@ let flipCalClicks = 0
 let lavaLampClicks = 0
 let timeBallClicks = 0
 let grapesClicks = 0
+let musicBoxClicks = 0
 let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
@@ -275,6 +277,13 @@ const viewer = createViewer({
       sound.play('tap', { pitch: timeBallClicks === 12 ? 16 : timeBallClicks === 1 || timeBallClicks === 9 ? 11 : timeBallClicks % 4 === 0 ? 8 : 3 + (timeBallClicks % 3) })
       viewer.dropTimeBall(timeBallClicks === 12)
       hud.toast(timeBallLine(timeBallClicks))
+      return
+    }
+    if (pick?.item === MUSICBOX_KIND && pick.botId === HANA_ID) {
+      musicBoxClicks += 1
+      const midnight = musicBoxClicks % 6 === 0
+      if (viewer.windMusicBox(midnight)) sound.musicBox(midnight)
+      hud.toast(musicBoxLine(musicBoxClicks))
       return
     }
     if (pick?.item === GRAPES_KIND && pick.botId === HANA_ID) {

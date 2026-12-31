@@ -334,6 +334,9 @@ export function planRoom({ snapshot, at, kinds }: { snapshot: BotSnapshot; at: [
   // Hana's ceremonial crown on a pedestal, front right: click it for the Overlord campaign board.
   puts.push({ kind: OVERLORD_KIND, at: { i: 7.6, j: 2.6, face: 'ne' } })
 
+  // Hana's Auld Lang Syne music box, on a little stand along the clear back wall.
+  if (bot.id === 'hana' && theme === 'den') puts.push({ kind: 'auld-lang-syne-box', at: { i: 7.15, j: 0.15, face: 'ne' } })
+
   // Hana's twelve lucky grapes, on the clear back-right corner of her desk.
   if (bot.id === 'hana' && theme === 'den') puts.push(on('twelve-grapes', { i: 2.06, j: 0.02, z: 0.86, face: 'ne' }))
 
@@ -501,6 +504,7 @@ export function planHouse({ snapshot, kinds }: { snapshot: BotSnapshot; kinds: R
   ]
 
   studyPuts.push(on('twelve-grapes', { i: 2.06, j: 0.02, z: 0.86, face: 'ne' }))
+  if (bot.id === 'hana') studyPuts.push({ kind: 'auld-lang-syne-box', at: { i: 7.15, j: 0.15, face: 'ne' } })
 
   const bedroomPuts: Put[] = [
     { kind: 'rug', at: { i: 3.3, j: 3.6, face: 'ne' }, colors: { rug: 'pink', pattern: 'cream' }, options: { pattern: 'border' } },

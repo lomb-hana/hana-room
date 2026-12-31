@@ -9,6 +9,8 @@
 // Browsers only start audio after a click or key press; until then cues are dropped.
 // Muting is a page preference kept in localStorage, not office state.
 
+import { AULD_NOTES } from './engine/musicbox.ts'
+
 export type Cue = 'send' | 'reply' | 'needs' | 'wake' | 'tap' | 'page' | 'key'
 
 const CUES: Record<Cue, number> = { send: 0.5, reply: 0.55, needs: 0.6, wake: 0.35, tap: 0.35, page: 0.4, key: 0.16 }
@@ -106,9 +108,66 @@ export function createSound() {
     })
   }
 
+  // A full synthesized music-box rendition; a new winding stops the previous one.
+  let stopMusicBox: (() => void) | null = null
+  function musicBox(midnight = false) {
+    stopMusicBox?.()
+    stopMusicBox = null
+    if (muted || !ctx || !out || !chimeBus) return
+    const context = ctx
+    const bus = context.createGain()
+    bus.gain.value = 1
+    bus.connect(chimeBus)
+    const voices: OscillatorNode[] = []
+    const bells: { midi: number; start: number; duration: number }[] = []
+    if (midnight) {
+      for (const [i, midi] of [72, 72, 72].entries()) bells.push({ midi, start: i * 0.5, duration: 0.5 })
+    }
+    const offset = midnight ? 1.5 : 0.08
+    for (const n of AULD_NOTES) bells.push({ ...n, start: n.start + offset })
+    for (const n of bells) {
+      const start = context.currentTime + n.start
+      const freq = 440 * 2 ** ((n.midi - 69) / 12)
+      for (const [mult, level] of [[1, 0.085], [2, 0.025], [3.01, 0.012], [4.2, 0.006]]) {
+        const osc = context.createOscillator()
+        const gain = context.createGain()
+        osc.type = 'sine'
+        osc.frequency.value = freq * mult
+        const decay = Math.max(0.55, Math.min(1.8, n.duration * 1.6))
+        gain.gain.setValueAtTime(0.0001, start)
+        gain.gain.exponentialRampToValueAtTime(level, start + 0.006)
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + decay)
+        osc.connect(gain).connect(bus)
+        osc.start(start)
+        osc.stop(start + decay + 0.03)
+        osc.onended = () => {
+          osc.disconnect()
+          gain.disconnect()
+        }
+        voices.push(osc)
+      }
+    }
+    const finalVoice = voices[voices.length - 1]
+    if (finalVoice) {
+      const ended = finalVoice.onended
+      finalVoice.onended = (ev) => {
+        ended?.call(finalVoice, ev)
+        bus.disconnect()
+      }
+    }
+    stopMusicBox = () => {
+      bus.gain.setTargetAtTime(0, context.currentTime, 0.02)
+      for (const osc of voices) {
+        try { osc.stop(context.currentTime + 0.1) } catch { /* already stopped */ }
+      }
+      window.setTimeout(() => bus.disconnect(), 200)
+    }
+  }
+
   return {
     play,
     chime,
+    musicBox,
     // How many bots are typing right now; 0 stops the keystrokes.
     setTypists(count: number) {
       typists = count

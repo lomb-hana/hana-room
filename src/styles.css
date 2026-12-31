@@ -109,6 +109,7 @@ textarea {
 #stage.is-lavalamp,
 #stage.is-timeball,
 #stage.is-twelvegrapes,
+#stage.is-musicbox,
 #stage.is-overlord {
   cursor: pointer;
 }
