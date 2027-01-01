@@ -37,6 +37,7 @@ import { LAVALAMP_KIND, drawLavaLamp } from '../engine/lavalamp.ts'
 import { TIMEBALL_KIND, drawTimeBall } from '../engine/timeball.ts'
 import { GRAPES_KIND, GRAPES_FINALE, drawTwelveGrapes } from '../engine/twelvegrapes.ts'
 import { MUSICBOX_KIND, MUSICBOX_DURATION, drawMusicBox } from '../engine/musicbox.ts'
+import { MOCHI_KIND, MOCHI_BIRAKI, drawKagamiMochi } from '../engine/kagamimochi.ts'
 import { drawMeteors, meteorLevel, type MeteorLevel } from '../engine/meteors.ts'
 import { drawMascot, BODY, type Look } from '../engine/mascot.ts'
 import { createActor, poke, poseOf, setDanceHard, setDancing, setLive, step, type Actor } from './actors.ts'
@@ -142,7 +143,8 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
   let timeBall = { at: -99, nye: false }
   let twelveGrapes = { at: -99, eaten: 0 }
   let musicBox = { at: -99, midnight: false }
-  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND, STONE_KIND, PITCH_KIND, YULE_KIND, GOAT_KIND, YULECAT_KIND, STORMGLASS_KIND, FLIPCAL_KIND, LAVALAMP_KIND, TIMEBALL_KIND, GRAPES_KIND, MUSICBOX_KIND])
+  let kagamiMochi = { at: -99, biraki: false }
+  const CLICKABLE = new Set(['crt-pc', 'record-player', 'corkboard', 'guestbook', 'photo-album', MUG_KIND, ADVENT_KIND, GLOBE_KIND, STOCKING_KIND, CACTUS_KIND, CLOCK_KIND, TV_KIND, BOOKSHELF_KIND, GIFTS_KIND, TREE_KIND, FIGURE_KIND, LAMP_KIND, OVERLORD_KIND, OCTO_KIND, MITTENS_KIND, STONE_KIND, PITCH_KIND, YULE_KIND, GOAT_KIND, YULECAT_KIND, STORMGLASS_KIND, FLIPCAL_KIND, LAVALAMP_KIND, TIMEBALL_KIND, GRAPES_KIND, MUSICBOX_KIND, MOCHI_KIND])
   const ctx = stage.getContext('2d')!
   let kinds: Record<string, Kind> = {}
   const rooms = new Map<string, RoomEntry>()
@@ -498,6 +500,12 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
         drawTwelveGrapes(mkHand(ctx, { seed: 30, fine: true }), th.it!, kinds[th.it!.kind], twelveGrapes.eaten, t - twelveGrapes.at, prefersReducedMotion())
         ctx.restore()
       }
+      if (th.it!.kind === MOCHI_KIND && R.plan.botId === 'hana') {
+        ctx.save()
+        ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
+        drawKagamiMochi(mkHand(ctx, { seed: 32, fine: true }), th.it!, kinds[th.it!.kind], t - kagamiMochi.at, kagamiMochi.biraki, prefersReducedMotion())
+        ctx.restore()
+      }
       if (th.it!.kind === MUSICBOX_KIND) {
         ctx.save()
         ctx.setTransform(zr(), 0, 0, zr(), Math.round(devX(R.ox)), Math.round(devY(R.oy)))
@@ -709,6 +717,7 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     stage.classList.toggle('is-timeball', hit?.item === TIMEBALL_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-twelvegrapes', hit?.item === GRAPES_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-musicbox', hit?.item === MUSICBOX_KIND && hit.botId === 'hana')
+    stage.classList.toggle('is-kagamimochi', hit?.item === MOCHI_KIND && hit.botId === 'hana')
     stage.classList.toggle('is-overlord', hit?.item === OVERLORD_KIND)
     stage.classList.toggle('is-window', hit?.item === WINDOW_KIND)
   })
@@ -903,6 +912,12 @@ export function createViewer({ view, stage, onPick }: { view: HTMLElement; stage
     eatGrape(step: number) {
       if (twelveGrapes.eaten === 12 && clock - twelveGrapes.at < GRAPES_FINALE) return false
       twelveGrapes = { at: clock, eaten: step }
+      return true
+    },
+    pokeKagamiMochi(biraki = false) {
+      // Let the kagami biraki moment finish and reset before accepting another click.
+      if (kagamiMochi.biraki && clock - kagamiMochi.at >= 0 && clock - kagamiMochi.at < MOCHI_BIRAKI) return false
+      kagamiMochi = { at: clock, biraki }
       return true
     },
     windMusicBox(midnight = false) {

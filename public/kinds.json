@@ -13957,5 +13957,23 @@
       "r": 0,
       "b": 0
     }
+  },
+  "kagami-mochi": {
+    "name": "kagami-mochi",
+    "label": "Hana's Kagami Mochi",
+    "place": "floor",
+    "size": [
+      0.7,
+      0.7
+    ],
+    "height": 1.15,
+    "colors": {},
+    "shapes": [],
+    "reach": {
+      "l": 0,
+      "t": 0,
+      "r": 0,
+      "b": 0
+    }
   }
 }

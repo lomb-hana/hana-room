@@ -47,6 +47,7 @@ import { LAVALAMP_KIND, lavaLampLine } from './engine/lavalamp.ts'
 import { TIMEBALL_KIND, timeBallLine } from './engine/timeball.ts'
 import { GRAPES_KIND, grapeStep, twelveGrapesLine } from './engine/twelvegrapes.ts'
 import { MUSICBOX_KIND, musicBoxLine } from './engine/musicbox.ts'
+import { MOCHI_KIND, mochiLine } from './engine/kagamimochi.ts'
 import { applySkyPayload, fetchOpenMeteo, parseTimeQuery, skyNow, type SkyState } from './engine/sky.ts'
 import { planOffice } from './layout.ts'
 import { createViewer } from './scene/viewer.ts'
@@ -126,6 +127,7 @@ let lavaLampClicks = 0
 let timeBallClicks = 0
 let grapesClicks = 0
 let musicBoxClicks = 0
+let mochiClicks = 0
 let lampSentAt = 0
 // Looks out the window this visit (the twelfth is a knock too many; in Hana's room the 21st is the solstice line).
 let windowLooks = 0
@@ -277,6 +279,14 @@ const viewer = createViewer({
       sound.play('tap', { pitch: timeBallClicks === 12 ? 16 : timeBallClicks === 1 || timeBallClicks === 9 ? 11 : timeBallClicks % 4 === 0 ? 8 : 3 + (timeBallClicks % 3) })
       viewer.dropTimeBall(timeBallClicks === 12)
       hud.toast(timeBallLine(timeBallClicks))
+      return
+    }
+    if (pick?.item === MOCHI_KIND && pick.botId === HANA_ID) {
+      const next = mochiClicks + 1
+      if (viewer.pokeKagamiMochi(next % 7 === 0)) {
+        mochiClicks = next
+        hud.toast(mochiLine(next))
+      }
       return
     }
     if (pick?.item === MUSICBOX_KIND && pick.botId === HANA_ID) {
